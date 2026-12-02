@@ -54,7 +54,7 @@ code: https://github.com/CPR3search/Subj-IL-EEG
 
 ### 2026 | AI-Driven Early Warning Systems in Emergency Care: Implementing a Multi-Gradient Network for Real-Time Clinical Deterioration Prediction
 authors: **Trong-Nghia Nguyen**, Soo-Hyung Kim, Bo-Gun Kho, Van-Thien Luong, **Hong-Hai Nguyen**, **Van Thong Huynh**
-venue: Journal of Medical Systems (Springer)
+venue: Journal of Medical Systems, vol. 50, art. 170 (Springer)
 venue_short: J Med Syst 2026
 link: https://doi.org/10.1007/s10916-026-02498-8
 area: causal-ai-in-healthcare
