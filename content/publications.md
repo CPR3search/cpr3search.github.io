@@ -37,10 +37,6 @@ authors: **Van Thong Huynh**, **Hong Hai Nguyen**, **Quoc Tien Nguyen**, Hyungje
 ### Ongoing | Subject Self-Calibration and Channel-Agnostic Encoding for Cross-Corpus Pain Assessment from Autonomic Signals
 authors: **Van Thong Huynh**, **Hong Hai Nguyen**, **Trong Nghia Nguyen**, **Quoc Tien Nguyen**, Hyungjeong Yang, Soo-Hyung Kim
 
-### Ongoing | AI-Driven Early Warning Systems in Emergency Care: Implementing a Multi-Gradient Network for Real-Time Clinical Deterioration Prediction
-authors: **Trong-Nghia Nguyen**, Soo-Hyung Kim, Bo-Gun Kho, Van-Thien Luong, **Hong-Hai Nguyen**, **Van Thong Huynh**
-area: causal-ai-in-healthcare
-
 ### Ongoing | Trustworthy Multimodal Fusion of Physiological Signals for Pain Decoding
 authors: Thanh Tri Pham, **Hong Hai Nguyen**, **Thi Thuy Pham**, **Trong Nghia Nguyen**, **Van Thong Huynh**
 
@@ -55,6 +51,13 @@ code: https://github.com/CPR3search/Subj-IL-EEG
 ---
 
 ## Journal Papers
+
+### 2026 | AI-Driven Early Warning Systems in Emergency Care: Implementing a Multi-Gradient Network for Real-Time Clinical Deterioration Prediction
+authors: **Trong-Nghia Nguyen**, Soo-Hyung Kim, Bo-Gun Kho, Van-Thien Luong, **Hong-Hai Nguyen**, **Van Thong Huynh**
+venue: Journal of Medical Systems (Springer)
+venue_short: J Med Syst 2026
+link: https://doi.org/10.1007/s10916-026-02498-8
+area: causal-ai-in-healthcare
 
 ### 2025 | Dual-Channel Prior-Based Deep Unfolding with Contrastive Learning for Underwater Image Enhancement
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Hansung Yu, Chul Lee
