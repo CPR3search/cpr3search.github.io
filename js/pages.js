@@ -248,23 +248,85 @@ var Pages = (function () {
                     '</div></section>';
             }
 
+            var hasViz = !!(window.Viz && authors.length);
+            var tabs = hasViz
+                ? '<div class="page-tabs" role="tablist" aria-label="Publications view">' +
+                  '<button type="button" role="tab" id="pub-tab-papers" aria-controls="pub-view-papers" aria-selected="true">Papers</button>' +
+                  '<button type="button" role="tab" id="pub-tab-overview" aria-controls="pub-view-overview" aria-selected="false" tabindex="-1">Overview</button>' +
+                  '</div>'
+                : '';
+
             el.innerHTML = '<div class="side-layout">' +
                 UI.jumpNav(toc, 'Jump to year').replace('class="jump-nav"', 'class="jump-nav jump-nav--side"') +
-                '<div class="side-layout__main">' + controls +
-                (window.Viz && authors.length ? '<div class="viz-panel" aria-label="Overview"></div>' : '') +
-                groupsHtml + '</div></div>';
+                '<div class="side-layout__main">' + tabs + controls +
+                '<div id="pub-view-papers"' + (hasViz ? ' role="tabpanel" aria-labelledby="pub-tab-papers"' : '') + '>' + groupsHtml + '</div>' +
+                (hasViz ? '<div id="pub-view-overview" role="tabpanel" aria-labelledby="pub-tab-overview" hidden><div class="viz-panel"></div></div>' : '') +
+                '</div></div>';
             var filters = wireFilters(el);
-            var panel = el.querySelector('.viz-panel');
-            if (panel) {
-                try {
-                    Viz.init(panel, { records: pubs.filter(function (p) { return !p.ongoing; }).concat(awards.map(function (a) { a.type = 'award'; return a; })), members: authors, topics: topics, filters: filters });
-                } catch (err) {
-                    console.error('Viz: overview failed', err);
-                    panel.hidden = true;
-                }
-            }
+            if (hasViz) wireViews(el, filters, {
+                records: pubs.filter(function (p) { return !p.ongoing; }).concat(awards.map(function (a) { a.type = 'award'; return a; })),
+                members: authors,
+                topics: topics
+            });
             jumpToHash();
         });
+    }
+
+    /* Papers | Overview tabs. The filter bar above scopes both. The overview is
+       drawn the first time it is shown; picking something in a chart (a year,
+       topic or member) switches back to the filtered paper list. */
+    function wireViews(el, filters, data) {
+        var tabs = el.querySelectorAll('.page-tabs [role="tab"]');
+        var papers = $('pub-view-papers'), overview = $('pub-view-overview');
+        var panel = overview.querySelector('.viz-panel');
+        var viz = null, current = 'papers';
+
+        var proxy = {
+            state: filters.state,
+            onChange: filters.onChange,
+            set: function (key, value) {
+                filters.set(key, value);
+                if (value !== 'all') {
+                    show('papers');
+                    papers.scrollIntoView({ block: 'start' });
+                }
+            }
+        };
+
+        function show(which, focus) {
+            current = which;
+            tabs.forEach(function (t) {
+                var on = t.id === 'pub-tab-' + which;
+                t.setAttribute('aria-selected', String(on));
+                t.tabIndex = on ? 0 : -1;
+                if (on && focus) t.focus();
+            });
+            papers.hidden = which !== 'papers';
+            overview.hidden = which !== 'overview';
+            el.classList.toggle('is-overview', which === 'overview');
+            try {
+                var url = new URL(location.href);
+                if (which === 'overview') url.searchParams.set('view', 'overview'); else url.searchParams.delete('view');
+                history.replaceState(null, '', url);
+            } catch (e) { /* tabs still work without the URL update */ }
+            if (which !== 'overview') return;
+            try {
+                if (!viz) viz = Viz.init(panel, { records: data.records, members: data.members, topics: data.topics, filters: proxy });
+                else viz.redraw();
+            } catch (err) {
+                console.error('Viz: overview failed', err);
+                panel.textContent = 'The overview could not be drawn.';
+            }
+        }
+
+        tabs.forEach(function (t, i) {
+            t.addEventListener('click', function () { show(i ? 'overview' : 'papers'); });
+            t.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(current === 'papers' ? 'overview' : 'papers', true); }
+            });
+        });
+        /* ?view=overview opens the charts; a #year-... link always means the list */
+        if (/[?&]view=overview\b/.test(location.search) && !/^#year-|^#awards$/.test(location.hash)) show('overview');
     }
 
     /* Tag a rendered entry with its lab members and topics, for the author and topic filters */
