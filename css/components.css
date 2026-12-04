@@ -497,7 +497,10 @@ main { overflow-x: clip; }
 
 .viz-net .viz-link { fill: none; stroke: var(--chart-axis); stroke-linecap: round; opacity: 0.7; transition: opacity 0.15s, stroke 0.15s; }
 .viz-net.has-focus .viz-link { opacity: 0.12; }
-.viz-net.has-focus .viz-link.is-on { opacity: 1; stroke: var(--series-member); }
+.viz-net.has-focus .viz-link.is-on { opacity: 1; }
+.viz-net .viz-link.is-colored { opacity: 0.5; }
+.viz-net.has-focus .viz-link.is-colored:not(.is-on) { opacity: 0.08; }
+.viz-key--tint { background: var(--topic-1); background: color-mix(in srgb, var(--topic-1) 50%, var(--color-surface)); }
 .viz-node { cursor: default; transition: opacity 0.15s; }
 .viz-node.is-member { cursor: pointer; }
 .viz-node .viz-dot { stroke: var(--color-surface); stroke-width: 2; }

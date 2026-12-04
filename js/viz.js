@@ -321,16 +321,28 @@ var Viz = (function () {
             n.y = cy + RY2 * Math.sin(n.angle);
         });
 
+        /* Colors: one per member (most papers first, the same order everywhere on the
+           page); a co-author takes a tint of the member they share most papers with */
+        members.forEach(function (n, i) { n.color = i % 8 + 1; });
+        others.forEach(function (n) {
+            var best = null, bw = 0;
+            net.links.forEach(function (l) {
+                var o = l.a === n.id ? l.b : l.b === n.id ? l.a : null;
+                if (o && byId[o].member && (l.w > bw || (l.w === bw && best && byId[o].n > best.n))) { best = byId[o]; bw = l.w; }
+            });
+            n.color = best ? best.color : 0;
+        });
+
         var maxN = Math.max.apply(null, net.nodes.map(function (n) { return n.n; }));
         var rad = function (n) { return 4 + Math.sqrt(n.n / maxN) * (narrow ? 9 : 13); };
 
         box.textContent = '';
         var legend = document.createElement('ul');
         legend.className = 'viz-legend';
-        [['member', 'Lab member'], ['collab', 'Co-author (2+ papers)']].forEach(function (it) {
+        [['viz-key--multi', 'Lab member (own color)'], ['viz-key--tint', 'Co-author (2+ papers), tinted by closest member']].forEach(function (it) {
             var li = document.createElement('li');
             var key = document.createElement('span');
-            key.className = 'viz-key viz-key--dot viz-node--' + it[0];
+            key.className = 'viz-key viz-key--dot ' + it[0];
             li.appendChild(key);
             li.appendChild(document.createTextNode(it[1]));
             legend.appendChild(li);
@@ -349,10 +361,13 @@ var Viz = (function () {
             /* Bend each line slightly toward the center so parallel ones separate */
             var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
             var qx = mx + (cx - mx) * 0.25, qy = my + (cy - my) * 0.25;
+            /* A member-to-co-author line takes the member's color; member-to-member stays neutral */
+            var owner = a.member && !b.member ? a : b.member && !a.member ? b : null;
             var p = svgEl('path', {
                 d: 'M' + a.x + ',' + a.y + 'Q' + qx + ',' + qy + ' ' + b.x + ',' + b.y,
-                class: 'viz-link', 'stroke-width': Math.min(1 + (l.w - 1) * 0.7, 6)
+                class: 'viz-link' + (owner ? ' is-colored' : ''), 'stroke-width': Math.min(1 + (l.w - 1) * 0.7, 6)
             }, gLinks);
+            if (owner) p.style.stroke = 'var(--topic-' + owner.color + ')';
             return { el: p, a: l.a, b: l.b, w: l.w };
         });
 
@@ -376,7 +391,9 @@ var Viz = (function () {
             var g = svgEl('g', { class: 'viz-node' + (n.member ? ' is-member' : ''), transform: 'translate(' + n.x + ',' + n.y + ')' }, gNodes);
             var r = rad(n);
             svgEl('circle', { r: Math.max(r + 8, 14), class: 'viz-hit' }, g);
-            svgEl('circle', { r: r, class: 'viz-dot viz-node--' + (n.member ? 'member' : 'collab') }, g);
+            var dot = svgEl('circle', { r: r, class: 'viz-dot ' + (n.color ? 'viz-topic--' + n.color : 'viz-node--collab') }, g);
+            /* Co-authors: a solid tint of their member's color (lines stay behind it) */
+            if (!n.member && n.color) dot.style.fill = 'color-mix(in srgb, var(--topic-' + n.color + ') 50%, var(--color-surface))';
 
             /* Labels: members always; collaborators outside the ring when there is room */
             if (n.member || !narrow) {
