@@ -183,6 +183,16 @@ var Pages = (function () {
             var pubs = r[0], awards = (r[1] || []).slice().sort(byNewest), patterns = UI.aliasPatterns(r[2]);
             if (!pubs) return fail(el, 'publications');
 
+            /* Lab members who appear on at least one paper or award, most entries first */
+            var authors = (r[2] || []).map(function (person) {
+                var own = UI.aliasPatterns([person]);
+                var key = Content.slug(person.aliases[0] || person.name);
+                var n = 0;
+                pubs.forEach(function (x) { if (involves(x.authors, own)) { (x.members = x.members || []).push(key); n++; } });
+                awards.forEach(function (x) { if (involves(x.team, own)) { (x.members = x.members || []).push(key); n++; } });
+                return { key: key, label: person.aliases[0] || person.name, n: n };
+            }).filter(function (a) { return a.n; }).sort(function (a, b) { return b.n - a.n; });
+
             var types = [];
             pubs.forEach(function (p) { if (types.indexOf(p.type) === -1) types.push(p.type); });
             if (awards.length) types.push('award');
@@ -203,18 +213,22 @@ var Pages = (function () {
                 }).join('') + '</div>' +
                 '<label class="filter-year">Year <select data-filter-year><option value="all">All</option>' +
                 filterYears.map(function (y) { return '<option value="' + UI.esc(y) + '">' + UI.esc(y) + '</option>'; }).join('') +
-                '</select></label><span class="filter-count" aria-live="polite"></span></div>';
+                '</select></label>' +
+                (authors.length ? '<label class="filter-year">Author <select data-filter-author><option value="all">All</option>' +
+                    authors.map(function (a) { return '<option value="' + UI.esc(a.key) + '">' + UI.esc(a.label) + ' (' + a.n + ')</option>'; }).join('') +
+                    '</select></label>' : '') +
+                '<span class="filter-count" aria-live="polite"></span></div>';
 
             var groupsHtml = g.years.map(function (y) {
                 return '<section class="entry-group" id="' + yearId(y) + '" data-group="' + UI.esc(y) + '">' +
                     '<h2 class="entry-group__title">' + UI.esc(y) + '</h2><div class="entry-list">' +
-                    g.groups[y].map(function (p) { return UI.pub(p, { patterns: patterns }); }).join('') +
+                    g.groups[y].map(function (p) { return withMembers(UI.pub(p, { patterns: patterns }), p); }).join('') +
                     '</div></section>';
             }).join('');
             if (awards.length) {
                 groupsHtml += '<section class="entry-group" id="awards" data-group="awards">' +
                     '<h2 class="entry-group__title">Awards &amp; challenges</h2><div class="entry-list">' +
-                    awards.map(function (a) { return UI.award(a, { patterns: patterns }); }).join('') +
+                    awards.map(function (a) { return withMembers(UI.award(a, { patterns: patterns }), a); }).join('') +
                     '</div></section>';
             }
 
@@ -226,20 +240,27 @@ var Pages = (function () {
         });
     }
 
+    /* Tag a rendered entry with the lab members on it, for the author filter */
+    function withMembers(html, rec) {
+        return html.replace('<article ', '<article data-members="' + UI.esc((rec.members || []).join(' ')) + '" ');
+    }
+
     function wireFilters(el) {
         var buttons = el.querySelectorAll('[data-filter-type]');
         var yearSel = el.querySelector('[data-filter-year]');
+        var authorSel = el.querySelector('[data-filter-author]');
         var countEl = el.querySelector('.filter-count');
         var entries = el.querySelectorAll('.entry[data-type]');
         var groups = el.querySelectorAll('.entry-group');
-        var state = { type: 'all', year: 'all' };
+        var state = { type: 'all', year: 'all', author: 'all' };
 
         function apply() {
             var nPubs = 0, nAwards = 0;
             entries.forEach(function (it) {
                 var t = it.getAttribute('data-type');
                 var show = (state.type === 'all' || t === state.type) &&
-                    (state.year === 'all' || it.getAttribute('data-year') === state.year);
+                    (state.year === 'all' || it.getAttribute('data-year') === state.year) &&
+                    (state.author === 'all' || (' ' + (it.getAttribute('data-members') || '') + ' ').indexOf(' ' + state.author + ' ') !== -1);
                 it.classList.toggle('is-hidden', !show);
                 if (show) { if (t === 'award') nAwards++; else nPubs++; }
             });
@@ -263,6 +284,23 @@ var Pages = (function () {
             });
         });
         if (yearSel) yearSel.addEventListener('change', function () { state.year = yearSel.value; apply(); });
+
+        /* ?author=van-thong-huynh preselects an author, so a profile can link to its list */
+        if (authorSel) {
+            var wanted = decodeURIComponent((/[?&]author=([^&#]+)/.exec(location.search) || [])[1] || '');
+            for (var i = 0; i < authorSel.options.length; i++) {
+                if (wanted && authorSel.options[i].value === wanted) { authorSel.value = state.author = wanted; break; }
+            }
+            authorSel.addEventListener('change', function () {
+                state.author = authorSel.value;
+                try {
+                    var url = new URL(location.href);
+                    if (state.author === 'all') url.searchParams.delete('author'); else url.searchParams.set('author', state.author);
+                    history.replaceState(null, '', url);
+                } catch (e) { /* the filter still works without the URL update */ }
+                apply();
+            });
+        }
 
         /* Scroll-spy: highlight the jump link for the group in view */
         if ('IntersectionObserver' in window) {
