@@ -544,3 +544,24 @@ main { overflow-x: clip; }
 .page-tabs [role="tab"]:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .is-overview .jump-nav--side { visibility: hidden; }
 #pub-view-overview .viz-panel { margin-bottom: 0; }
+
+/* Topic polar timeline */
+.viz-ring { fill: none; stroke: var(--chart-grid); stroke-width: 1; }
+.viz-ring.is-selected { stroke: var(--chart-axis); stroke-width: 2; }
+.viz-ringlabel { font-size: 10px; paint-order: stroke; stroke: var(--color-surface); stroke-width: 3px; stroke-linejoin: round; }
+.viz-rowlabel.is-dim { opacity: 0.4; }
+.viz-rowlabel.is-selected { fill: var(--color-text-primary); font-weight: 700; }
+.viz-rowlabel__n { fill: var(--color-text-muted); font-weight: 400; }
+.viz-polar .viz-topiclink { fill: none; stroke: var(--series-collab); stroke-linecap: round; opacity: 0.55; transition: opacity 0.15s; }
+.viz-polar .viz-topiclink.is-dim { opacity: 0.1; }
+.viz-polar.has-focus .viz-topiclink { opacity: 0.08; }
+.viz-polar.has-focus .viz-topiclink.is-on { opacity: 1; stroke: var(--series-member); }
+.viz-key--link { background: var(--series-collab); height: 2px; }
+.viz-topic--1 { fill: var(--topic-1); } .viz-topic--2 { fill: var(--topic-2); }
+.viz-topic--3 { fill: var(--topic-3); } .viz-topic--4 { fill: var(--topic-4); }
+.viz-topic--5 { fill: var(--topic-5); } .viz-topic--6 { fill: var(--topic-6); }
+.viz-topic--7 { fill: var(--topic-7); } .viz-topic--8 { fill: var(--topic-8); }
+.viz-dot--key { stroke-width: 0; }
+.viz-dot--key.is-dim { opacity: 0.3; }
+.viz-key--multi { background: conic-gradient(var(--topic-1) 0 25%, var(--topic-2) 0 50%, var(--topic-3) 0 75%, var(--topic-7) 0); }
+.viz-polar .viz-cell .viz-dot { stroke: var(--color-surface); stroke-width: 2; }
