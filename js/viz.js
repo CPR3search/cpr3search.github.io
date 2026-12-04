@@ -228,6 +228,19 @@ var Viz = (function () {
         return String(s || '').replace(/\*\*/g, '').replace(/[-\s]+/g, ' ').trim();
     }
 
+    /* Split an author list into names. Handles "A, B & C" and the citation style
+       "Kim, S. H., Lee, G. S., & Oh, A. R." (initials re-joined to their surname). */
+    function splitAuthors(str) {
+        var out = [];
+        String(str || '').split(/,|&/).forEach(function (raw) {
+            var t = raw.replace(/\*\*/g, '').trim();
+            if (!t) return;
+            if (/^([A-Z]\.?[\s-]*)+$/.test(t) && out.length) out[out.length - 1] += ', ' + t;
+            else out.push(t);
+        });
+        return out.filter(function (n) { return !/^(\.\.\.|…|et al\.?)$/i.test(n); });
+    }
+
     function buildNetwork(pubs, members) {
         var nodes = {}, links = {};
         members.forEach(function (mb) {
@@ -236,9 +249,9 @@ var Viz = (function () {
         var ext = {};
         var papers = pubs.map(function (p) {
             var ids = [];
-            String(p.authors || '').split(/,|&/).forEach(function (raw) {
+            splitAuthors(p.authors).forEach(function (raw) {
                 var name = normName(raw);
-                if (!name || /^(\.\.\.|…|et al\.?)$/i.test(name)) return;
+                if (!name) return;
                 var who = null;
                 members.forEach(function (mb) {
                     if (!who && mb.own.some(function (re) { re.lastIndex = 0; return re.test(name); })) who = mb.key;
@@ -611,6 +624,239 @@ var Viz = (function () {
         box.appendChild(wrap);
     }
 
+    /* ── Small pieces for Home and profile pages ─────────── */
+
+    function yearRange(records) {
+        var ys = records.map(function (r) { return parseInt(r.year, 10); }).filter(function (y) { return !isNaN(y); });
+        if (!ys.length) return [];
+        var out = [];
+        for (var y = Math.min.apply(null, ys); y <= Math.max.apply(null, ys); y++) out.push(String(y));
+        return out;
+    }
+
+    /* Stat tiles: [{ value, label, sub, href }] — value in the text color, never the data color */
+    function statTiles(items, extra) {
+        var row = document.createElement('div');
+        row.className = 'stat-row';
+        items.forEach(function (it) {
+            var a = document.createElement(it.href ? 'a' : 'div');
+            a.className = 'stat';
+            if (it.href) a.href = it.href;
+            var v = document.createElement('span'); v.className = 'stat__value'; v.textContent = it.value; a.appendChild(v);
+            var l = document.createElement('span'); l.className = 'stat__label'; l.textContent = it.label; a.appendChild(l);
+            if (it.sub) { var s = document.createElement('span'); s.className = 'stat__sub'; s.textContent = it.sub; a.appendChild(s); }
+            row.appendChild(a);
+        });
+        if (extra) row.appendChild(extra);
+        return row;
+    }
+
+    /* Papers-per-year sparkline tile: de-emphasized columns, the latest year in the accent */
+    function sparkTile(records, href) {
+        var papers = records.filter(function (r) { return r.type !== 'award'; });
+        var years = yearRange(papers);
+        var counts = years.map(function (y) { return papers.filter(function (p) { return p.year === y; }).length; });
+        var max = Math.max.apply(null, [1].concat(counts));
+        var a = document.createElement('a');
+        a.className = 'stat stat--spark';
+        a.href = href;
+        var W = 168, H = 44, band = W / Math.max(1, years.length), bw = Math.min(10, band * 0.66);
+        var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + (H + 2), width: W, height: H + 2, class: 'spark', 'aria-hidden': 'true' });
+        counts.forEach(function (n, i) {
+            if (!n) return;
+            var h = Math.max(2, n / max * H);
+            svgEl('path', { d: columnPath(i * band + (band - bw) / 2, H - h, bw, h, true), class: i === counts.length - 1 ? 'spark__now' : 'spark__bar' }, svg);
+        });
+        svgEl('line', { x1: 0, x2: W, y1: H + 0.5, y2: H + 0.5, class: 'viz-axis' }, svg);
+        a.appendChild(svg);
+        var l = document.createElement('span'); l.className = 'stat__label'; l.textContent = 'Papers per year'; a.appendChild(l);
+        var s = document.createElement('span'); s.className = 'stat__sub';
+        s.textContent = years.length ? years[0] + '–' + years[years.length - 1] + ' · ' + years[years.length - 1] + ': ' + counts[counts.length - 1] : '';
+        a.appendChild(s);
+        a.setAttribute('aria-label', 'Papers per year, ' + years.map(function (y, i) { return y + ': ' + counts[i]; }).join(', ') + '. Open the overview.');
+        return a;
+    }
+
+    /* Home: one strip of figures for the whole group */
+    function homeStats(el, prep) {
+        var rec = prep.records;
+        var papers = rec.filter(function (r) { return r.type !== 'award'; });
+        var awards = rec.filter(function (r) { return r.type === 'award'; });
+        var nType = function (t) { return papers.filter(function (p) { return p.type === t; }).length; };
+        var wins = awards.filter(function (a) { return a.winner; }).length;
+        var years = yearRange(papers);
+        el.textContent = '';
+        el.appendChild(statTiles([
+            { value: papers.length, label: 'Papers', sub: nType('journal') + ' journal · ' + nType('conference') + ' conference', href: '/publications.html' },
+            { value: awards.length, label: 'Awards & challenges', sub: wins ? wins + ' first place' + (wins === 1 ? '' : 's') : '', href: '/publications.html#awards' },
+            { value: prep.topics.length, label: 'Research topics', sub: prep.topics[0] ? 'Most: ' + prep.topics[0].label : '', href: '/publications.html?view=overview' },
+            { value: years[0] || '', label: 'Publishing since', sub: years.length + ' years of papers', href: '/publications.html' }
+        ], sparkTile(rec, '/publications.html?view=overview')));
+    }
+
+    /* Topic mix: one bar per topic, in the topic's color, longest first; each row filters the list */
+    function topicBars(box, topics, papers, hrefFor) {
+        var rows = topics.map(function (t, i) {
+            return { t: t, i: i, n: papers.filter(function (p) { return (p.topicKeys || []).indexOf(t.key) !== -1; }).length };
+        }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n || a.i - b.i; });
+        var max = Math.max.apply(null, [1].concat(rows.map(function (r) { return r.n; })));
+        var list = document.createElement('ul');
+        list.className = 'hbars';
+        rows.forEach(function (r) {
+            var li = document.createElement('li');
+            var a = document.createElement('a');
+            a.className = 'hbar';
+            a.href = hrefFor(r.t.key);
+            a.setAttribute('aria-label', r.t.label + ': ' + r.n + (r.n === 1 ? ' paper' : ' papers'));
+            var name = document.createElement('span'); name.className = 'hbar__label'; name.textContent = r.t.label; a.appendChild(name);
+            var track = document.createElement('span'); track.className = 'hbar__track';
+            var fill = document.createElement('span'); fill.className = 'hbar__fill';
+            fill.style.width = (r.n / max * 100) + '%';
+            fill.style.background = 'var(--topic-' + (r.i % 8 + 1) + ')';
+            track.appendChild(fill);
+            var v = document.createElement('span'); v.className = 'hbar__value'; v.textContent = r.n;
+            track.appendChild(v);
+            a.appendChild(track);
+            li.appendChild(a);
+            list.appendChild(li);
+        });
+        box.appendChild(list);
+        if (!rows.length) box.textContent = 'No topics tagged yet.';
+    }
+
+    /* Frequent co-authors: the person at the center, co-authors around, line width = joint papers */
+    function egoNetwork(box, me, papers, members, tip, limit) {
+        var memberColor = {};
+        members.forEach(function (m, i) { memberColor[m.key] = i % 8 + 1; });
+        var counts = {}, labels = {};
+        papers.forEach(function (p) {
+            var seen = {};
+            splitAuthors(p.authors).forEach(function (raw) {
+                var name = normName(raw);
+                if (!name) return;
+                var who = null;
+                members.forEach(function (mb) {
+                    if (!who && mb.own.some(function (re) { re.lastIndex = 0; return re.test(name); })) who = mb.key;
+                });
+                var id = who || 'x:' + name.toLowerCase();
+                if (id === me.key || seen[id]) return;
+                seen[id] = true;
+                counts[id] = (counts[id] || 0) + 1;
+                labels[id] = who ? members.filter(function (m) { return m.key === who; })[0].label : name;
+            });
+        });
+        var people = Object.keys(counts).map(function (id) { return { id: id, label: labels[id], n: counts[id], member: id.indexOf('x:') !== 0 }; })
+            .sort(function (a, b) { return b.n - a.n || a.label.localeCompare(b.label); });
+        /* Repeat co-authors only, when there are enough of them; otherwise the top few */
+        var repeat = people.filter(function (p) { return p.n >= 2; });
+        people = (repeat.length >= 4 ? repeat : people).slice(0, limit || 12);
+        box.textContent = '';
+        if (!people.length) { box.textContent = 'No co-authors listed yet.'; return; }
+
+        var W = Math.max(280, box.clientWidth), narrow = W < 480;
+        var H = narrow ? 300 : 340;
+        var cx = W / 2, cy = H / 2;
+        var R = Math.min(W / 2 - (narrow ? 64 : 130), H / 2 - 40);
+        var max = people[0].n;
+        var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, class: 'viz-svg viz-net viz-ego', role: 'group', 'aria-label': 'Frequent co-authors of ' + me.label }, box);
+        var gL = svgEl('g', {}, svg), gN = svgEl('g', {}, svg);
+        var meColor = memberColor[me.key] || 1;
+
+        people.forEach(function (p, i) {
+            var a = -Math.PI / 2 + (i / people.length) * Math.PI * 2;
+            var x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+            var line = svgEl('path', { d: 'M' + cx + ',' + cy + 'L' + x + ',' + y, class: 'viz-link is-colored', 'stroke-width': 1 + (p.n - 1) / Math.max(1, max - 1) * 6 }, gL);
+            line.style.stroke = 'var(--topic-' + meColor + ')';
+            var g = svgEl('g', { class: 'viz-node', transform: 'translate(' + x + ',' + y + ')', tabindex: 0, role: 'img',
+                'aria-label': p.label + ': ' + p.n + ' joint ' + (p.n === 1 ? 'paper' : 'papers') + (p.member ? ' (lab member)' : '') }, gN);
+            var r = 4 + Math.sqrt(p.n / max) * (narrow ? 8 : 11);
+            svgEl('circle', { r: r + 8, class: 'viz-hit' }, g);
+            var dot = svgEl('circle', { r: r, class: 'viz-dot ' + (p.member ? 'viz-topic--' + (memberColor[p.id] || 1) : 'viz-node--collab') }, g);
+            if (!p.member) dot.style.fill = 'color-mix(in srgb, var(--topic-' + meColor + ') 45%, var(--color-surface))';
+            var c = Math.cos(a), s = Math.sin(a);
+            var anchor = c > 0.25 ? 'start' : c < -0.25 ? 'end' : 'middle';
+            var t = svgEl('text', { x: c * (r + 6), y: anchor === 'middle' ? (s > 0 ? r + 15 : -r - 7) : s * (r + 6) + 4, 'text-anchor': anchor,
+                class: 'viz-label' + (p.member ? ' is-member' : '') }, g);
+            /* Long names wrap: given names on one line, surname on the next */
+            var parts = p.label.split(' ');
+            if (narrow && p.label.length > 12 && parts.length > 1) {
+                var tx = t.getAttribute('x');
+                var lead = anchor === 'middle' && s < 0 ? '-1.1em' : 0;
+                svgEl('tspan', { x: tx, dy: lead }, t).textContent = parts.slice(0, -1).join(' ');
+                svgEl('tspan', { x: tx, dy: '1.1em' }, t).textContent = parts[parts.length - 1];
+            } else t.textContent = p.label;
+            var show = function () {
+                line.classList.add('is-on'); svg.classList.add('has-focus');
+                tip.show([{ value: p.n, label: 'joint ' + (p.n === 1 ? 'paper' : 'papers') + ' with ' + me.label }], p.label + (p.member ? ' · lab member' : ''), dot);
+            };
+            var hide = function () { line.classList.remove('is-on'); svg.classList.remove('has-focus'); tip.hide(); };
+            g.addEventListener('pointerenter', show); g.addEventListener('pointerleave', hide);
+            g.addEventListener('focus', show); g.addEventListener('blur', hide);
+        });
+        var center = svgEl('g', { class: 'viz-node is-member', transform: 'translate(' + cx + ',' + cy + ')' }, gN);
+        svgEl('circle', { r: narrow ? 14 : 18, class: 'viz-dot viz-topic--' + meColor }, center);
+    }
+
+    /* Profile: "At a glance" — tiles, papers per year, topic mix, frequent co-authors */
+    function profileGlance(el, prep, me) {
+        var rec = prep.records.filter(function (r) { return hasMember(r, me.key); });
+        var papers = rec.filter(function (r) { return r.type !== 'award'; });
+        if (!papers.length) { el.hidden = true; return; }
+        var years = yearRange(rec);
+        var base = '/publications.html?author=' + encodeURIComponent(me.key);
+        var nType = function (t) { return papers.filter(function (p) { return p.type === t; }).length; };
+        var awards = rec.length - papers.length;
+        var coauthors = {};
+        papers.forEach(function (p) {
+            splitAuthors(p.authors).forEach(function (raw) {
+                var n = normName(raw).toLowerCase();
+                if (n && !me.own.some(function (re) { re.lastIndex = 0; return re.test(normName(raw)); })) coauthors[n] = 1;
+            });
+        });
+
+        el.textContent = '';
+        el.appendChild(statTiles([
+            { value: papers.length, label: 'Papers', sub: nType('journal') + ' journal · ' + nType('conference') + ' conference', href: base },
+            { value: awards, label: 'Awards & challenges', href: base },
+            { value: Object.keys(coauthors).length, label: 'Co-authors' },
+            { value: years[0] || '', label: 'Publishing since', sub: years.length + ' years of papers' }
+        ]));
+
+        var grid = document.createElement('div');
+        grid.className = 'glance-grid';
+        el.appendChild(grid);
+        function card(title, cls) {
+            var c = document.createElement('div');
+            c.className = 'viz-panel glance-card' + (cls ? ' ' + cls : '');
+            var h = document.createElement('h3'); h.className = 'glance-card__title'; h.textContent = title; c.appendChild(h);
+            var body = document.createElement('div'); c.appendChild(body);
+            grid.appendChild(c);
+            return { card: c, body: body };
+        }
+        var perYear = card('Papers and awards per year');
+        var mix = card('Topics');
+        var ego = card('Frequent co-authors', 'glance-card--wide');
+
+        /* Per year: the Publications chart, scoped to this person; a click opens their list for that year */
+        var tipY = makeTip(perYear.card);
+        var fake = {
+            state: { type: 'all', year: 'all', author: me.key, topic: 'all' },
+            set: function (key, value) { location.href = base + (key === 'year' && value !== 'all' ? '&year=' + value : ''); }
+        };
+        topicBars(mix.body, prep.topics, papers, function (k) { return base + '&topic=' + encodeURIComponent(k); });
+        var tipE = makeTip(ego.card);
+        function draw() {
+            yearChart(perYear.body, prep.records, years, fake, tipY);
+            egoNetwork(ego.body, me, papers, prep.authors, tipE, 12);
+        }
+        draw();
+        var lastW = el.clientWidth, timer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(timer);
+            timer = setTimeout(function () { if (el.clientWidth !== lastW) { lastW = el.clientWidth; draw(); } }, 150);
+        });
+    }
+
     /* ── Panel: tabs + table toggle, redrawn on filter change or resize ── */
     function init(root, opts) {
         var filters = opts.filters;
@@ -687,5 +933,5 @@ var Viz = (function () {
         return { redraw: function () { lastW = view.clientWidth; draw(); } };
     }
 
-    return { init: init, buildNetwork: buildNetwork };
+    return { init: init, buildNetwork: buildNetwork, homeStats: homeStats, profileGlance: profileGlance };
 })();

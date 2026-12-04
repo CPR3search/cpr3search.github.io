@@ -73,6 +73,13 @@ var Pages = (function () {
                 var news = r[0] || [], pubs = r[1], awards = r[2] || [], areas = r[3], people = r[4];
                 var patterns = UI.aliasPatterns(people);
 
+                /* Figures strip under the intro (js/viz.js), computed from the content files */
+                var statsEl = $('home-stats');
+                if (statsEl && window.Viz && pubs) {
+                    try { Viz.homeStats(statsEl, prepare(pubs.slice(), awards.slice(), people)); }
+                    catch (err) { console.error('Viz: home stats failed', err); hideSection(statsEl); }
+                }
+
                 if (newsEl) {
                     var items = news.map(function (n) {
                         return { date: n.date, title: n.title, description: n.description, link: n.link, kind: n.kind || '', rank: 0 };
@@ -173,6 +180,46 @@ var Pages = (function () {
         });
     }
 
+    /* ── Shared data for the charts ─────────────────────── */
+    /* Tags every paper and award with the lab members on it (x.members) and
+       every paper with its topic keys (x.topicKeys). Returns the members with
+       at least one entry and the topics, both most entries first, plus the
+       published records (papers + awards) the charts draw from. Publications,
+       profiles and Home all use it, so their numbers always agree. */
+    function prepare(pubs, awards, people) {
+        pubs = pubs || []; awards = awards || [];
+        pubs.concat(awards).forEach(function (x) { x.members = []; });
+        awards.forEach(function (a) { a.type = 'award'; });
+        var authors = (people || []).map(function (person) {
+            var own = UI.aliasPatterns([person]);
+            var key = memberKey(person);
+            var n = 0;
+            pubs.forEach(function (x) { if (involves(x.authors, own)) { x.members.push(key); if (!x.ongoing) n++; } });
+            awards.forEach(function (x) { if (involves(x.team, own)) { x.members.push(key); n++; } });
+            return { key: key, label: person.aliases[0] || person.name, n: n, own: own, person: person };
+        }).filter(function (a) { return a.n; }).sort(function (a, b) { return b.n - a.n; });
+
+        var topicMap = {};
+        pubs.forEach(function (x) {
+            x.topicKeys = (x.topics || '').split(';').map(function (t) { return t.trim(); }).filter(Boolean).map(function (t) {
+                var key = Content.slug(t);
+                if (!topicMap[key]) topicMap[key] = { key: key, label: t, n: 0 };
+                if (!x.ongoing) topicMap[key].n++;
+                return key;
+            });
+        });
+        var topics = Object.keys(topicMap).map(function (k) { return topicMap[k]; })
+            .filter(function (t) { return t.n; }).sort(function (a, b) { return b.n - a.n; });
+
+        return {
+            authors: authors,
+            topics: topics,
+            records: pubs.filter(function (p) { return !p.ongoing; }).concat(awards)
+        };
+    }
+
+    function memberKey(person) { return Content.slug(person.aliases[0] || person.name); }
+
     /* ── Publications (+ awards) ────────────────────────── */
     var TYPE_LABELS = { ongoing: 'Ongoing', journal: 'Journal', conference: 'Conference', patent: 'Patent', other: 'Other', award: 'Awards' };
 
@@ -183,28 +230,8 @@ var Pages = (function () {
             var pubs = r[0], awards = (r[1] || []).slice().sort(byNewest), patterns = UI.aliasPatterns(r[2]);
             if (!pubs) return fail(el, 'publications');
 
-            /* Lab members who appear on at least one paper or award, most entries first */
-            var authors = (r[2] || []).map(function (person) {
-                var own = UI.aliasPatterns([person]);
-                var key = Content.slug(person.aliases[0] || person.name);
-                var n = 0;
-                pubs.forEach(function (x) { if (involves(x.authors, own)) { (x.members = x.members || []).push(key); n++; } });
-                awards.forEach(function (x) { if (involves(x.team, own)) { (x.members = x.members || []).push(key); n++; } });
-                return { key: key, label: person.aliases[0] || person.name, n: n, own: own };
-            }).filter(function (a) { return a.n; }).sort(function (a, b) { return b.n - a.n; });
-
-            /* Topics from the "topics:" field, most papers first; this order is fixed for the page */
-            var topicMap = {};
-            pubs.forEach(function (x) {
-                x.topicKeys = (x.topics || '').split(';').map(function (t) { return t.trim(); }).filter(Boolean).map(function (t) {
-                    var key = Content.slug(t);
-                    if (!topicMap[key]) topicMap[key] = { key: key, label: t, n: 0 };
-                    if (!x.ongoing) topicMap[key].n++;
-                    return key;
-                });
-            });
-            var topics = Object.keys(topicMap).map(function (k) { return topicMap[k]; })
-                .filter(function (t) { return t.n; }).sort(function (a, b) { return b.n - a.n; });
+            var prep = prepare(pubs, awards, r[2]);
+            var authors = prep.authors, topics = prep.topics;
 
             var types = [];
             pubs.forEach(function (p) { if (types.indexOf(p.type) === -1) types.push(p.type); });
@@ -264,7 +291,7 @@ var Pages = (function () {
                 '</div></div>';
             var filters = wireFilters(el);
             if (hasViz) wireViews(el, filters, {
-                records: pubs.filter(function (p) { return !p.ongoing; }).concat(awards.map(function (a) { a.type = 'award'; return a; })),
+                records: prep.records,
                 members: authors,
                 topics: topics
             });
@@ -379,11 +406,10 @@ var Pages = (function () {
                 apply();
             });
         });
-        if (yearSel) yearSel.addEventListener('change', function () { state.year = yearSel.value; apply(); });
 
-        /* Author and topic live in the URL (?author=van-thong-huynh&topic=affective-computing),
+        /* Author, topic and year live in the URL (?author=van-thong-huynh&topic=affective-computing&year=2023),
            so a profile or a message can link to a filtered list */
-        var urlSelects = { author: authorSel, topic: topicSel };
+        var urlSelects = { author: authorSel, topic: topicSel, year: yearSel };
         function setFromUrl(name, value) {
             var sel = urlSelects[name];
             if (!sel) return;
@@ -425,8 +451,7 @@ var Pages = (function () {
             state: state,
             onChange: function (fn) { listeners.push(fn); },
             set: function (key, value) {
-                if (key === 'year' && yearSel) { yearSel.value = value; state.year = yearSel.value || 'all'; }
-                else if (key === 'author' || key === 'topic') setFromUrl(key, value);
+                if (key === 'year' || key === 'author' || key === 'topic') setFromUrl(key, value);
                 else if (key === 'type') {
                     state.type = value;
                     buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-filter-type') === value)); });
@@ -488,6 +513,20 @@ var Pages = (function () {
                             return '<section class="entry-group"><h3 class="entry-group__title">' + UI.esc(y) + '</h3><div class="entry-list">' +
                                 g.groups[y].map(function (p) { return UI.pub(p, { patterns: patterns }); }).join('') + '</div></section>';
                         }).join('');
+                }
+            }
+            /* "At a glance" charts, inserted after the profile header so every profile page gets them */
+            if (me && window.Viz) {
+                var prep = prepare(pubs.slice(), awards.slice(), everyone);
+                var entry = prep.authors.filter(function (a) { return a.person === me; })[0];
+                var header = document.querySelector('main .about');
+                if (entry && header) {
+                    var sec = document.createElement('section');
+                    sec.className = 'section';
+                    sec.innerHTML = '<h2 class="section-label">At a glance</h2><div id="profile-glance"></div>';
+                    header.insertAdjacentElement('afterend', sec);
+                    try { Viz.profileGlance($('profile-glance'), prep, entry); }
+                    catch (err) { console.error('Viz: profile charts failed', err); sec.remove(); }
                 }
             }
             if (awardsEl) {
