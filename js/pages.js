@@ -193,6 +193,19 @@ var Pages = (function () {
                 return { key: key, label: person.aliases[0] || person.name, n: n, own: own };
             }).filter(function (a) { return a.n; }).sort(function (a, b) { return b.n - a.n; });
 
+            /* Topics from the "topics:" field, most papers first; this order is fixed for the page */
+            var topicMap = {};
+            pubs.forEach(function (x) {
+                x.topicKeys = (x.topics || '').split(';').map(function (t) { return t.trim(); }).filter(Boolean).map(function (t) {
+                    var key = Content.slug(t);
+                    if (!topicMap[key]) topicMap[key] = { key: key, label: t, n: 0 };
+                    if (!x.ongoing) topicMap[key].n++;
+                    return key;
+                });
+            });
+            var topics = Object.keys(topicMap).map(function (k) { return topicMap[k]; })
+                .filter(function (t) { return t.n; }).sort(function (a, b) { return b.n - a.n; });
+
             var types = [];
             pubs.forEach(function (p) { if (types.indexOf(p.type) === -1) types.push(p.type); });
             if (awards.length) types.push('award');
@@ -216,6 +229,9 @@ var Pages = (function () {
                 '</select></label>' +
                 (authors.length ? '<label class="filter-year">Author <select data-filter-author><option value="all">All</option>' +
                     authors.map(function (a) { return '<option value="' + UI.esc(a.key) + '">' + UI.esc(a.label) + ' (' + a.n + ')</option>'; }).join('') +
+                    '</select></label>' : '') +
+                (topics.length ? '<label class="filter-year">Topic <select data-filter-topic><option value="all">All</option>' +
+                    topics.map(function (t) { return '<option value="' + UI.esc(t.key) + '">' + UI.esc(t.label) + ' (' + t.n + ')</option>'; }).join('') +
                     '</select></label>' : '') +
                 '<span class="filter-count" aria-live="polite"></span></div>';
 
@@ -241,7 +257,7 @@ var Pages = (function () {
             var panel = el.querySelector('.viz-panel');
             if (panel) {
                 try {
-                    Viz.init(panel, { records: pubs.filter(function (p) { return !p.ongoing; }).concat(awards.map(function (a) { a.type = 'award'; return a; })), members: authors, filters: filters });
+                    Viz.init(panel, { records: pubs.filter(function (p) { return !p.ongoing; }).concat(awards.map(function (a) { a.type = 'award'; return a; })), members: authors, topics: topics, filters: filters });
                 } catch (err) {
                     console.error('Viz: overview failed', err);
                     panel.hidden = true;
@@ -251,19 +267,23 @@ var Pages = (function () {
         });
     }
 
-    /* Tag a rendered entry with the lab members on it, for the author filter */
+    /* Tag a rendered entry with its lab members and topics, for the author and topic filters */
     function withMembers(html, rec) {
-        return html.replace('<article ', '<article data-members="' + UI.esc((rec.members || []).join(' ')) + '" ');
+        return html.replace('<article ', '<article data-members="' + UI.esc((rec.members || []).join(' ')) + '"' +
+            ' data-topics="' + UI.esc((rec.topicKeys || []).join(' ')) + '" ');
     }
+
+    function hasToken(list, token) { return (' ' + (list || '') + ' ').indexOf(' ' + token + ' ') !== -1; }
 
     function wireFilters(el) {
         var buttons = el.querySelectorAll('[data-filter-type]');
         var yearSel = el.querySelector('[data-filter-year]');
         var authorSel = el.querySelector('[data-filter-author]');
+        var topicSel = el.querySelector('[data-filter-topic]');
         var countEl = el.querySelector('.filter-count');
         var entries = el.querySelectorAll('.entry[data-type]');
         var groups = el.querySelectorAll('.entry-group');
-        var state = { type: 'all', year: 'all', author: 'all' };
+        var state = { type: 'all', year: 'all', author: 'all', topic: 'all' };
         var listeners = [];
 
         function apply() {
@@ -272,7 +292,8 @@ var Pages = (function () {
                 var t = it.getAttribute('data-type');
                 var show = (state.type === 'all' || t === state.type) &&
                     (state.year === 'all' || it.getAttribute('data-year') === state.year) &&
-                    (state.author === 'all' || (' ' + (it.getAttribute('data-members') || '') + ' ').indexOf(' ' + state.author + ' ') !== -1);
+                    (state.author === 'all' || hasToken(it.getAttribute('data-members'), state.author)) &&
+                    (state.topic === 'all' || hasToken(it.getAttribute('data-topics'), state.topic));
                 it.classList.toggle('is-hidden', !show);
                 if (show) { if (t === 'award') nAwards++; else nPubs++; }
             });
@@ -298,25 +319,30 @@ var Pages = (function () {
         });
         if (yearSel) yearSel.addEventListener('change', function () { state.year = yearSel.value; apply(); });
 
-        /* ?author=van-thong-huynh preselects an author, so a profile can link to its list */
-        if (authorSel) {
-            var wanted = decodeURIComponent((/[?&]author=([^&#]+)/.exec(location.search) || [])[1] || '');
-            for (var i = 0; i < authorSel.options.length; i++) {
-                if (wanted && authorSel.options[i].value === wanted) { authorSel.value = state.author = wanted; break; }
-            }
-            authorSel.addEventListener('change', function () { setAuthor(authorSel.value); apply(); });
-        }
-
-        function setAuthor(key) {
-            if (!authorSel) return;
-            authorSel.value = key;
-            state.author = authorSel.value || 'all';
+        /* Author and topic live in the URL (?author=van-thong-huynh&topic=affective-computing),
+           so a profile or a message can link to a filtered list */
+        var urlSelects = { author: authorSel, topic: topicSel };
+        function setFromUrl(name, value) {
+            var sel = urlSelects[name];
+            if (!sel) return;
+            sel.value = value;
+            state[name] = sel.value || 'all';
+            if (sel.value !== value) sel.value = 'all';
             try {
                 var url = new URL(location.href);
-                if (state.author === 'all') url.searchParams.delete('author'); else url.searchParams.set('author', state.author);
+                if (state[name] === 'all') url.searchParams.delete(name); else url.searchParams.set(name, state[name]);
                 history.replaceState(null, '', url);
             } catch (e) { /* the filter still works without the URL update */ }
         }
+        Object.keys(urlSelects).forEach(function (name) {
+            var sel = urlSelects[name];
+            if (!sel) return;
+            var wanted = decodeURIComponent((new RegExp('[?&]' + name + '=([^&#]+)').exec(location.search) || [])[1] || '');
+            for (var i = 0; wanted && i < sel.options.length; i++) {
+                if (sel.options[i].value === wanted) { sel.value = state[name] = wanted; break; }
+            }
+            sel.addEventListener('change', function () { setFromUrl(name, sel.value); apply(); });
+        });
 
         /* Scroll-spy: highlight the jump link for the group in view */
         if ('IntersectionObserver' in window) {
@@ -338,7 +364,7 @@ var Pages = (function () {
             onChange: function (fn) { listeners.push(fn); },
             set: function (key, value) {
                 if (key === 'year' && yearSel) { yearSel.value = value; state.year = yearSel.value || 'all'; }
-                else if (key === 'author') setAuthor(value);
+                else if (key === 'author' || key === 'topic') setFromUrl(key, value);
                 else if (key === 'type') {
                     state.type = value;
                     buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-filter-type') === value)); });

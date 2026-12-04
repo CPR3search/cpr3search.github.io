@@ -6,6 +6,9 @@
      Per year       stacked columns by type (journal, conference,
                     patent, award). Hover or focus a column for its
                     numbers; click it to filter the list to that year.
+     Topics         topic x year dots (size = papers that year), from
+                    the "topics:" field. Click a dot for that topic and
+                    year, or a topic name for the topic alone.
      Collaborators  lab members (navy) and the co-authors they have
                     written two or more papers with (gray). Line width
                     is the number of joint papers. Click a member to
@@ -417,6 +420,135 @@ var Viz = (function () {
         if (state.author !== 'all' && byId[state.author]) focusOn(state.author);
     }
 
+    /* ── Topics: topic × year dot timeline ───────────────── */
+    function topicTimeline(box, data, years, topics, filters, tip) {
+        var state = filters.state;
+        var papers = data.filter(function (d) { return d.type !== 'award' && hasMember(d, state.author); });
+        var cell = {};
+        papers.forEach(function (d) {
+            (d.topicKeys || []).forEach(function (k) {
+                var id = k + '|' + d.year;
+                (cell[id] = cell[id] || []).push(d);
+            });
+        });
+        var count = function (k, y) { return (cell[k + '|' + y] || []).length; };
+        var max = 1;
+        for (var id in cell) max = Math.max(max, cell[id].length);
+
+        var W = Math.max(280, box.clientWidth);
+        var narrow = W < 560;
+        var labelW = narrow ? 0 : 178, totalW = 30;
+        var rowH = narrow ? 46 : 34, top = 6, axisH = 24;
+        var H = top + topics.length * rowH + axisH;
+        var iw = W - labelW - totalW;
+        var band = iw / years.length;
+        var rMax = Math.max(5, Math.min(band / 2 - 2, 13));
+        var rad = function (n) { return n ? Math.max(4, Math.sqrt(n / max) * rMax) : 0; };
+
+        box.textContent = '';
+        var legend = document.createElement('ul');
+        legend.className = 'viz-legend';
+        var li = document.createElement('li');
+        li.className = 'viz-legend__note';
+        li.textContent = 'Dot size = papers that year' + (state.author !== 'all' ? ' (filtered by author)' : '') + '. A paper can have two topics.';
+        legend.appendChild(li);
+        box.appendChild(legend);
+
+        var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, class: 'viz-svg viz-topics', role: 'group', 'aria-label': 'Papers per topic and year' }, box);
+
+        topics.forEach(function (t, i) {
+            var cy = top + i * rowH + (narrow ? rowH - 15 : rowH / 2);
+            var dimRow = state.topic !== 'all' && state.topic !== t.key;
+            var g = svgEl('g', { class: 'viz-row' + (dimRow ? ' is-dim' : '') + (state.topic === t.key ? ' is-selected' : '') }, svg);
+            svgEl('line', { x1: labelW, x2: W - totalW, y1: cy + 0.5, y2: cy + 0.5, class: 'viz-grid' }, g);
+
+            var total = 0;
+            years.forEach(function (y) { total += count(t.key, y); });
+
+            /* Row label (a button: filter to this topic) */
+            var lab = svgEl('text', {
+                x: narrow ? 0 : labelW - 12, y: narrow ? cy - 15 : cy + 4,
+                'text-anchor': narrow ? 'start' : 'end',
+                class: 'viz-rowlabel', tabindex: 0, role: 'button',
+                'aria-label': t.label + ': ' + total + ' papers. ' + (state.topic === t.key ? 'Show all topics.' : 'Show only this topic.')
+            }, g);
+            lab.textContent = t.label;
+            var pickTopic = function () { tip.hide(); filters.set('topic', state.topic === t.key ? 'all' : t.key); };
+            lab.addEventListener('click', pickTopic);
+            lab.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickTopic(); } });
+
+            /* Row total: one number at the row end */
+            svgEl('text', { x: W - 4, y: cy + 4, 'text-anchor': 'end', class: 'viz-value viz-value--row' }, g).textContent = total;
+
+            years.forEach(function (y, j) {
+                var n = count(t.key, y);
+                var cx = labelW + band * j + band / 2;
+                var dimCol = state.year !== 'all' && state.year !== y;
+                if (!n) { svgEl('circle', { cx: cx, cy: cy, r: 1.5, class: 'viz-empty' }, g); return; }
+                var cg = svgEl('g', { class: 'viz-cell' + (dimCol ? ' is-dim' : '') }, g);
+                svgEl('circle', { cx: cx, cy: cy, r: rad(n), class: 'viz-dot viz-node--member' }, cg);
+                var hit = svgEl('rect', {
+                    x: cx - band / 2, y: cy - rowH / 2, width: band, height: rowH, class: 'viz-hit',
+                    tabindex: 0, role: 'button',
+                    'aria-label': t.label + ', ' + y + ': ' + n + (n === 1 ? ' paper' : ' papers') + '. Filter to this topic and year.'
+                }, cg);
+                var show = function () {
+                    cg.classList.add('is-hover');
+                    var list = cell[t.key + '|' + y].slice(0, 4).map(function (d) {
+                        var title = d.title.length > 64 ? d.title.slice(0, 62) + '…' : d.title;
+                        return { value: '', label: title };
+                    });
+                    if (n > 4) list.push({ value: '', label: '+ ' + (n - 4) + ' more' });
+                    tip.show([{ value: n, label: n === 1 ? 'paper' : 'papers' }].concat(list), t.label + ' · ' + y, hit);
+                };
+                var hide = function () { cg.classList.remove('is-hover'); tip.hide(); };
+                var pick = function () {
+                    tip.hide();
+                    var same = state.topic === t.key && state.year === y;
+                    filters.set('topic', same ? 'all' : t.key);
+                    filters.set('year', same ? 'all' : y);
+                };
+                hit.addEventListener('pointerenter', show);
+                hit.addEventListener('pointerleave', hide);
+                hit.addEventListener('focus', show);
+                hit.addEventListener('blur', hide);
+                hit.addEventListener('click', pick);
+                hit.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+            });
+        });
+
+        /* Year axis */
+        var every = band < 30 ? 2 : 1;
+        years.forEach(function (y, j) {
+            if (j % every && j !== years.length - 1) return;
+            svgEl('text', { x: labelW + band * j + band / 2, y: H - 6, 'text-anchor': 'middle', class: 'viz-tick' + (state.year === y ? ' is-selected' : '') }, svg)
+                .textContent = every > 1 ? "'" + y.slice(2) : y;
+        });
+
+        /* Table view */
+        var table = document.createElement('table');
+        table.className = 'viz-table';
+        table.hidden = !box.parentNode.classList.contains('show-table');
+        var cap = document.createElement('caption');
+        cap.textContent = 'Papers per topic and year' + (state.author !== 'all' ? ' (filtered by author)' : '');
+        table.appendChild(cap);
+        var head = table.createTHead().insertRow();
+        ['Topic'].concat(years).concat(['Total']).forEach(function (x) {
+            var th = document.createElement('th'); th.scope = 'col'; th.textContent = x; head.appendChild(th);
+        });
+        var tb = table.createTBody();
+        topics.forEach(function (t) {
+            var tr = tb.insertRow(), sum = 0;
+            var th = document.createElement('th'); th.scope = 'row'; th.textContent = t.label; tr.appendChild(th);
+            years.forEach(function (y) { var n = count(t.key, y); sum += n; tr.insertCell().textContent = n || ''; });
+            tr.insertCell().textContent = sum;
+        });
+        var wrap = document.createElement('div');
+        wrap.className = 'viz-table-wrap';
+        wrap.appendChild(table);
+        box.appendChild(wrap);
+    }
+
     /* ── Panel: tabs + table toggle, redrawn on filter change or resize ── */
     function init(root, opts) {
         var filters = opts.filters;
@@ -427,11 +559,17 @@ var Viz = (function () {
         for (var y = Math.min.apply(null, ys); y <= Math.max.apply(null, ys); y++) years.push(String(y));
         var net = buildNetwork(opts.records.filter(function (r) { return r.type !== 'award' && /^\d{4}$/.test(r.year || ''); }), opts.members);
 
+        var topics = opts.topics || [];
+        var VIEWS = [{ key: 'year', label: 'Per year' }];
+        if (topics.length) VIEWS.push({ key: 'topics', label: 'Topics' });
+        VIEWS.push({ key: 'net', label: 'Collaborators' });
+
         root.innerHTML =
             '<div class="viz-head">' +
             '<div class="viz-tabs" role="tablist" aria-label="Overview">' +
-            '<button type="button" role="tab" id="viz-tab-year" aria-controls="viz-view" aria-selected="true">Per year</button>' +
-            '<button type="button" role="tab" id="viz-tab-net" aria-controls="viz-view" aria-selected="false" tabindex="-1">Collaborators</button>' +
+            VIEWS.map(function (v, i) {
+                return '<button type="button" role="tab" id="viz-tab-' + v.key + '" aria-controls="viz-view" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + '>' + v.label + '</button>';
+            }).join('') +
             '</div>' +
             '<button type="button" class="viz-toggle" aria-pressed="false">Table</button>' +
             '</div>' +
@@ -444,14 +582,15 @@ var Viz = (function () {
 
         function draw() {
             tip.hide();
-            toggle.hidden = current !== 'year';
+            toggle.hidden = current === 'net';
             if (current === 'year') yearChart(view, data, years, filters, tip);
+            else if (current === 'topics') topicTimeline(view, data, years, topics, filters, tip);
             else network(view, net, filters, tip);
         }
         function select(which, focus) {
             current = which;
             tabs.forEach(function (t) {
-                var on = (t.id === 'viz-tab-year') === (which === 'year');
+                var on = t.id === 'viz-tab-' + which;
                 t.setAttribute('aria-selected', String(on));
                 t.tabIndex = on ? 0 : -1;
                 if (on) { view.setAttribute('aria-labelledby', t.id); if (focus) t.focus(); }
@@ -459,9 +598,12 @@ var Viz = (function () {
             draw();
         }
         tabs.forEach(function (t, i) {
-            t.addEventListener('click', function () { select(i ? 'net' : 'year'); });
+            t.addEventListener('click', function () { select(VIEWS[i].key); });
             t.addEventListener('keydown', function (e) {
-                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); select(current === 'year' ? 'net' : 'year', true); }
+                var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+                if (!step) return;
+                e.preventDefault();
+                select(VIEWS[(i + step + VIEWS.length) % VIEWS.length].key, true);
             });
         });
         toggle.addEventListener('click', function () {

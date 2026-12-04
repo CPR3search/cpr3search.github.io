@@ -459,7 +459,7 @@ main { overflow-x: clip; }
 .viz-panel { position: relative; margin-bottom: var(--spacing-8); padding: var(--spacing-4) var(--spacing-5) var(--spacing-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .viz-head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-3); margin-bottom: var(--spacing-3); }
 .viz-tabs { display: inline-flex; gap: var(--spacing-1); padding: 3px; background: var(--color-surface-sunken); border-radius: var(--radius-sm); }
-.viz-tabs [role="tab"], .viz-toggle { font: inherit; font-size: var(--font-size-caption); padding: 3px 12px; border: 0; border-radius: 4px; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+.viz-tabs [role="tab"], .viz-toggle { white-space: nowrap; font: inherit; font-size: var(--font-size-caption); padding: 3px 12px; border: 0; border-radius: 4px; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
 .viz-tabs [role="tab"][aria-selected="true"] { background: var(--color-surface); color: var(--color-text-primary); font-weight: 700; box-shadow: var(--shadow-sm); }
 .viz-toggle { border: 1px solid var(--color-border); }
 .viz-toggle[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
@@ -507,7 +507,7 @@ main { overflow-x: clip; }
 .viz-label { fill: var(--color-text-secondary); font-size: 11px; paint-order: stroke; stroke: var(--color-surface); stroke-width: 3px; stroke-linejoin: round; }
 .viz-label.is-member { fill: var(--color-text-primary); font-size: 12px; font-weight: 700; }
 
-.viz-tip { position: absolute; z-index: 5; pointer-events: none; min-width: 120px; max-width: 260px; padding: var(--spacing-2) var(--spacing-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); box-shadow: var(--shadow-md); font-size: var(--font-size-caption); color: var(--color-text-secondary); }
+.viz-tip { position: absolute; z-index: 5; pointer-events: none; min-width: 120px; max-width: 300px; padding: var(--spacing-2) var(--spacing-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); box-shadow: var(--shadow-md); font-size: var(--font-size-caption); color: var(--color-text-secondary); }
 .viz-tip__title { color: var(--color-text-primary); font-weight: 700; margin-bottom: 2px; }
 .viz-tip__row { display: flex; align-items: center; gap: 6px; line-height: 1.5; }
 .viz-tip__row strong { color: var(--color-text-primary); font-variant-numeric: tabular-nums; min-width: 1ch; }
@@ -518,6 +518,20 @@ main { overflow-x: clip; }
 .viz-table th:first-child { text-align: left; }
 .viz-table thead th { color: var(--color-text-primary); }
 
-@media (max-width: 560px) { .viz-panel { padding: var(--spacing-3); } }
+@media (max-width: 560px) { .viz-panel { padding: var(--spacing-3); } .viz-tabs [role="tab"], .viz-toggle { padding: 3px 8px; } }
 @media (prefers-reduced-motion: reduce) { .viz-col path, .viz-net .viz-link, .viz-node, .viz-legend li { transition: none; } }
 @media (forced-colors: active) { .viz-svg path, .viz-dot { forced-color-adjust: none; } }
+
+/* Topic timeline */
+.viz-rowlabel { fill: var(--color-text-secondary); font-size: 12px; cursor: pointer; }
+.viz-rowlabel:hover, .viz-row.is-selected .viz-rowlabel { fill: var(--color-text-primary); font-weight: 700; }
+.viz-rowlabel:focus { outline: none; }
+.viz-rowlabel:focus-visible { text-decoration: underline; }
+.viz-value--row { font-size: 11px; }
+.viz-empty { fill: var(--chart-axis); }
+.viz-row, .viz-cell { transition: opacity 0.15s; }
+.viz-row.is-dim, .viz-cell.is-dim { opacity: 0.25; }
+.viz-cell.is-hover .viz-dot { filter: brightness(1.15); }
+.viz-cell .viz-hit:focus-visible { stroke: var(--color-accent); stroke-width: 2; }
+.viz-table-wrap { overflow-x: auto; }
+@media (prefers-reduced-motion: reduce) { .viz-row, .viz-cell { transition: none; } }
