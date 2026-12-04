@@ -190,7 +190,7 @@ var Pages = (function () {
                 var n = 0;
                 pubs.forEach(function (x) { if (involves(x.authors, own)) { (x.members = x.members || []).push(key); n++; } });
                 awards.forEach(function (x) { if (involves(x.team, own)) { (x.members = x.members || []).push(key); n++; } });
-                return { key: key, label: person.aliases[0] || person.name, n: n };
+                return { key: key, label: person.aliases[0] || person.name, n: n, own: own };
             }).filter(function (a) { return a.n; }).sort(function (a, b) { return b.n - a.n; });
 
             var types = [];
@@ -234,8 +234,19 @@ var Pages = (function () {
 
             el.innerHTML = '<div class="side-layout">' +
                 UI.jumpNav(toc, 'Jump to year').replace('class="jump-nav"', 'class="jump-nav jump-nav--side"') +
-                '<div class="side-layout__main">' + controls + groupsHtml + '</div></div>';
-            wireFilters(el);
+                '<div class="side-layout__main">' + controls +
+                (window.Viz && authors.length ? '<div class="viz-panel" aria-label="Overview"></div>' : '') +
+                groupsHtml + '</div></div>';
+            var filters = wireFilters(el);
+            var panel = el.querySelector('.viz-panel');
+            if (panel) {
+                try {
+                    Viz.init(panel, { records: pubs.filter(function (p) { return !p.ongoing; }).concat(awards.map(function (a) { a.type = 'award'; return a; })), members: authors, filters: filters });
+                } catch (err) {
+                    console.error('Viz: overview failed', err);
+                    panel.hidden = true;
+                }
+            }
             jumpToHash();
         });
     }
@@ -253,6 +264,7 @@ var Pages = (function () {
         var entries = el.querySelectorAll('.entry[data-type]');
         var groups = el.querySelectorAll('.entry-group');
         var state = { type: 'all', year: 'all', author: 'all' };
+        var listeners = [];
 
         function apply() {
             var nPubs = 0, nAwards = 0;
@@ -274,6 +286,7 @@ var Pages = (function () {
             if (nPubs || !nAwards) parts.push(nPubs + (nPubs === 1 ? ' publication' : ' publications'));
             if (nAwards) parts.push(nAwards + (nAwards === 1 ? ' award' : ' awards'));
             if (countEl) countEl.textContent = parts.join(' · ');
+            listeners.forEach(function (fn) { fn(state); });
         }
 
         buttons.forEach(function (btn) {
@@ -291,15 +304,18 @@ var Pages = (function () {
             for (var i = 0; i < authorSel.options.length; i++) {
                 if (wanted && authorSel.options[i].value === wanted) { authorSel.value = state.author = wanted; break; }
             }
-            authorSel.addEventListener('change', function () {
-                state.author = authorSel.value;
-                try {
-                    var url = new URL(location.href);
-                    if (state.author === 'all') url.searchParams.delete('author'); else url.searchParams.set('author', state.author);
-                    history.replaceState(null, '', url);
-                } catch (e) { /* the filter still works without the URL update */ }
-                apply();
-            });
+            authorSel.addEventListener('change', function () { setAuthor(authorSel.value); apply(); });
+        }
+
+        function setAuthor(key) {
+            if (!authorSel) return;
+            authorSel.value = key;
+            state.author = authorSel.value || 'all';
+            try {
+                var url = new URL(location.href);
+                if (state.author === 'all') url.searchParams.delete('author'); else url.searchParams.set('author', state.author);
+                history.replaceState(null, '', url);
+            } catch (e) { /* the filter still works without the URL update */ }
         }
 
         /* Scroll-spy: highlight the jump link for the group in view */
@@ -315,6 +331,21 @@ var Pages = (function () {
             groups.forEach(function (gr) { spy.observe(gr); });
         }
         apply();
+
+        /* Controller for the overview charts: read state, set a filter, follow changes */
+        return {
+            state: state,
+            onChange: function (fn) { listeners.push(fn); },
+            set: function (key, value) {
+                if (key === 'year' && yearSel) { yearSel.value = value; state.year = yearSel.value || 'all'; }
+                else if (key === 'author') setAuthor(value);
+                else if (key === 'type') {
+                    state.type = value;
+                    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-filter-type') === value)); });
+                }
+                apply();
+            }
+        };
     }
 
     /* ── Join us ────────────────────────────────────────── */

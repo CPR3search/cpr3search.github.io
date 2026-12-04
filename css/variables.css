@@ -66,6 +66,18 @@
   /* On-accent text (avatars, skip-link, badges over accent) */
   --color-on-accent: #ffffff;
 
+  /* Chart series (Publications overview). Validated as a categorical set:
+     lightness band, chroma, color-blind separation and 3:1 contrast on
+     the surface. Change them together and re-validate. */
+  --series-journal: #1f5299;
+  --series-conference: #4f94f0;
+  --series-patent: #16968a;
+  --series-award: #dd6a3c;
+  --series-member: #1f5299;
+  --series-collab: #9aa5b8;
+  --chart-grid: #e7ebf1;
+  --chart-axis: #c3cad6;
+
   /* ── Typography ─────────────────────────────────────── */
   /* Current: Lato for body + headings, Roboto Mono for code/labels.
      Lato ships 400/700/900 (no 500/600/800): CSS maps semibold 600 -> 700
@@ -237,6 +249,16 @@
   --color-footer-border: rgba(233, 238, 246, 0.12);
 
   --color-on-accent: #0f1826;
+
+  /* Chart series: own dark steps, validated against the dark surface */
+  --series-journal: #5b9df2;
+  --series-conference: #3a6cb4;
+  --series-patent: #2aa597;
+  --series-award: #d97340;
+  --series-member: #5b9df2;
+  --series-collab: #5d6b80;
+  --chart-grid: #223047;
+  --chart-axis: #3a4a61;
 
   /* Shadows read poorly on dark — deepen them */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
