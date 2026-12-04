@@ -582,6 +582,7 @@ var Viz = (function () {
 
         function draw() {
             tip.hide();
+            if (!root.offsetWidth) return;   /* hidden (e.g. another page tab): redraw() when shown */
             toggle.hidden = current === 'net';
             if (current === 'year') yearChart(view, data, years, filters, tip);
             else if (current === 'topics') topicTimeline(view, data, years, topics, filters, tip);
@@ -621,6 +622,7 @@ var Viz = (function () {
             timer = setTimeout(function () { if (view.clientWidth !== lastW) { lastW = view.clientWidth; draw(); } }, 120);
         });
         draw();
+        return { redraw: function () { lastW = view.clientWidth; draw(); } };
     }
 
     return { init: init, buildNetwork: buildNetwork };
