@@ -857,6 +857,74 @@ var Viz = (function () {
         });
     }
 
+    /* Research page: a compact summary for one area — figures, topic mix, papers per year */
+    function areaSummary(papers, prep) {
+        var box = document.createElement('div');
+        box.className = 'area-glance';
+        if (!papers.length) {
+            box.classList.add('is-empty');
+            box.textContent = 'A new direction: no published papers yet.';
+            return box;
+        }
+        var years = yearRange(papers);
+        var memberKeys = {};
+        papers.forEach(function (p) { (p.members || []).forEach(function (k) { memberKeys[k] = 1; }); });
+        var names = prep.authors.filter(function (a) { return memberKeys[a.key]; }).map(function (a) { return a.label; });
+
+        var nums = document.createElement('dl');
+        nums.className = 'area-glance__nums';
+        [[papers.length, papers.length === 1 ? 'paper' : 'papers'],
+         [years.length > 1 ? years[0] + '–' + years[years.length - 1].slice(2) : years[0], 'years'],
+         [names.length, names.length === 1 ? 'lab author' : 'lab authors']].forEach(function (it) {
+            var d = document.createElement('div');
+            var dd = document.createElement('dd'); dd.textContent = it[0];
+            var dt = document.createElement('dt'); dt.textContent = it[1];
+            d.appendChild(dd); d.appendChild(dt);
+            nums.appendChild(d);
+        });
+        if (names.length) nums.lastChild.title = names.join(', ');
+        box.appendChild(nums);
+
+        /* Topic mix: colored chips (same colors as the Publications Topics view), each opens that topic */
+        var chips = document.createElement('ul');
+        chips.className = 'area-glance__topics';
+        prep.topics.map(function (t, i) {
+            return { t: t, i: i, n: papers.filter(function (p) { return (p.topicKeys || []).indexOf(t.key) !== -1; }).length };
+        }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n || a.i - b.i; }).forEach(function (r) {
+            var li = document.createElement('li');
+            var a = document.createElement('a');
+            a.href = '/publications.html?topic=' + encodeURIComponent(r.t.key);
+            var dot = document.createElement('span');
+            dot.className = 'viz-key viz-key--dot';
+            dot.style.background = 'var(--topic-' + (r.i % 8 + 1) + ')';
+            a.appendChild(dot);
+            a.appendChild(document.createTextNode(r.t.label + ' '));
+            var n = document.createElement('strong'); n.textContent = r.n; a.appendChild(n);
+            li.appendChild(a);
+            chips.appendChild(li);
+        });
+        box.appendChild(chips);
+
+        /* Papers per year, over the area's own span */
+        var counts = years.map(function (y) { return papers.filter(function (p) { return p.year === y; }).length; });
+        var max = Math.max.apply(null, [1].concat(counts));
+        var W = Math.max(60, years.length * 14), H = 30, band = W / years.length, bw = Math.min(8, band * 0.66);
+        var fig = document.createElement('figure');
+        fig.className = 'area-glance__spark';
+        var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + (H + 1), width: W, height: H + 1, class: 'spark', role: 'img',
+            'aria-label': 'Papers per year: ' + years.map(function (y, i) { return y + ' ' + counts[i]; }).join(', ') }, fig);
+        counts.forEach(function (n, i) {
+            if (!n) return;
+            var h = Math.max(2, n / max * H);
+            svgEl('path', { d: columnPath(i * band + (band - bw) / 2, H - h, bw, h, true), class: i === counts.length - 1 ? 'spark__now' : 'spark__bar' }, svg);
+        });
+        svgEl('line', { x1: 0, x2: W, y1: H + 0.5, y2: H + 0.5, class: 'viz-axis' }, svg);
+        var cap = document.createElement('figcaption'); cap.textContent = 'per year';
+        fig.appendChild(cap);
+        box.appendChild(fig);
+        return box;
+    }
+
     /* ── Panel: tabs + table toggle, redrawn on filter change or resize ── */
     function init(root, opts) {
         var filters = opts.filters;
@@ -933,5 +1001,5 @@ var Viz = (function () {
         return { redraw: function () { lastW = view.clientWidth; draw(); } };
     }
 
-    return { init: init, buildNetwork: buildNetwork, homeStats: homeStats, profileGlance: profileGlance };
+    return { init: init, buildNetwork: buildNetwork, homeStats: homeStats, profileGlance: profileGlance, areaSummary: areaSummary };
 })();
