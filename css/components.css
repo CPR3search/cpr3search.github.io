@@ -497,7 +497,10 @@ main { overflow-x: clip; }
 
 .viz-net .viz-link { fill: none; stroke: var(--chart-axis); stroke-linecap: round; opacity: 0.7; transition: opacity 0.15s, stroke 0.15s; }
 .viz-net.has-focus .viz-link { opacity: 0.12; }
-.viz-net.has-focus .viz-link.is-on { opacity: 1; stroke: var(--series-member); }
+.viz-net.has-focus .viz-link.is-on { opacity: 1; }
+.viz-net .viz-link.is-colored { opacity: 0.5; }
+.viz-net.has-focus .viz-link.is-colored:not(.is-on) { opacity: 0.08; }
+.viz-key--tint { background: var(--topic-1); background: color-mix(in srgb, var(--topic-1) 50%, var(--color-surface)); }
 .viz-node { cursor: default; transition: opacity 0.15s; }
 .viz-node.is-member { cursor: pointer; }
 .viz-node .viz-dot { stroke: var(--color-surface); stroke-width: 2; }
@@ -544,3 +547,25 @@ main { overflow-x: clip; }
 .page-tabs [role="tab"]:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .is-overview .jump-nav--side { visibility: hidden; }
 #pub-view-overview .viz-panel { margin-bottom: 0; }
+
+/* Topic map */
+.viz-rowlabel.is-selected { fill: var(--color-text-primary); font-weight: 700; }
+.viz-rowlabel__n { fill: var(--color-text-muted); font-weight: 400; }
+.viz-topicnode { cursor: pointer; }
+.viz-topicnode .viz-dot { stroke: var(--color-surface); stroke-width: 2; }
+.viz-topicnode.is-hover .viz-dot { filter: brightness(1.1); }
+.viz-topicnode.is-empty .viz-dot { fill: var(--chart-axis); }
+.viz-topicnode:focus { outline: none; }
+.viz-topicnode:focus-visible .viz-dot { stroke: var(--color-accent); stroke-width: 3; }
+.viz-polar .viz-topiclink { fill: none; stroke: var(--series-collab); stroke-linecap: round; opacity: 0.5; transition: opacity 0.15s; }
+.viz-polar .viz-topiclink.is-hover { opacity: 0.9; }
+.viz-polar .viz-pair.is-dim .viz-topiclink { opacity: 0.1; }
+.viz-polar.has-focus .viz-topiclink { opacity: 0.08; }
+.viz-polar.has-focus .viz-topiclink.is-on { opacity: 0.95; }
+.viz-linkhit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; }
+.viz-key--link { background: var(--series-collab); height: 2px; }
+.viz-topic--1 { fill: var(--topic-1); } .viz-topic--2 { fill: var(--topic-2); }
+.viz-topic--3 { fill: var(--topic-3); } .viz-topic--4 { fill: var(--topic-4); }
+.viz-topic--5 { fill: var(--topic-5); } .viz-topic--6 { fill: var(--topic-6); }
+.viz-topic--7 { fill: var(--topic-7); } .viz-topic--8 { fill: var(--topic-8); }
+.viz-key--multi { background: conic-gradient(var(--topic-1) 0 25%, var(--topic-2) 0 50%, var(--topic-3) 0 75%, var(--topic-7) 0); }

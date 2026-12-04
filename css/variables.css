@@ -77,6 +77,18 @@
   --series-collab: #9aa5b8;
   --chart-grid: #e7ebf1;
   --chart-axis: #c3cad6;
+  /* Topic colors (Topics view): 8 categorical slots in this order. The order is
+     what keeps neighbors apart for color-blind readers; it passes the
+     adjacent-pair checks including the wrap-around (8 next to 1). Four light
+     slots are under 3:1 on white, so every topic is also named on its spoke. */
+  --topic-1: #257de0;
+  --topic-2: #f47230;
+  --topic-3: #00b894;
+  --topic-4: #f2a600;
+  --topic-5: #ee7fac;
+  --topic-6: #008a17;
+  --topic-7: #6a4ce2;
+  --topic-8: #ec4647;
 
   /* ── Typography ─────────────────────────────────────── */
   /* Current: Lato for body + headings, Roboto Mono for code/labels.
@@ -259,6 +271,14 @@
   --series-collab: #5d6b80;
   --chart-grid: #223047;
   --chart-axis: #3a4a61;
+  --topic-1: #338ced;
+  --topic-2: #e76624;
+  --topic-3: #00a888;
+  --topic-4: #d28e05;
+  --topic-5: #e24d8b;
+  --topic-6: #0aac23;
+  --topic-7: #9887ef;
+  --topic-8: #eb6263;
 
   /* Shadows read poorly on dark — deepen them */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
