@@ -129,6 +129,7 @@ var Pages = (function () {
         Promise.all([Content.research(), Content.publications(), Content.people()]).then(function (r) {
             var areas = r[0], pubs = r[1] || [], patterns = UI.aliasPatterns(r[2]);
             if (!areas) return fail(el, 'research areas');
+            var prep = window.Viz ? prepare(pubs, [], r[2]) : null;
 
             var html = UI.jumpNav(areas.map(function (a) { return { id: a.id, label: a.title }; }), 'Research areas');
             areas.forEach(function (a) {
@@ -138,12 +139,22 @@ var Pages = (function () {
                     '<h2 class="section-label">' + UI.esc(a.title) + '</h2>' +
                     (a.description ? '<p class="prose">' + UI.inline(a.description) + '</p>' : '') +
                     (a.team ? '<p class="meta-line"><span class="meta-label">People</span>' + UI.authors(a.team, patterns) + '</p>' : '') +
+                    (prep ? '<div class="area-glance-slot" data-area="' + UI.esc(a.id) + '"></div>' : '') +
                     (buttons ? '<div class="tag-row">' + buttons + '</div>' : '') +
                     (related.length ? '<h3 class="subhead">Publications</h3><div class="entry-list">' +
                         related.map(function (p) { return UI.pub(p, { patterns: patterns }); }).join('') + '</div>' : '') +
                     '</section>';
             });
             el.innerHTML = html;
+            /* Per-area summary (js/viz.js): published papers only, from the area: field */
+            if (prep) {
+                el.querySelectorAll('.area-glance-slot').forEach(function (slot) {
+                    var id = slot.getAttribute('data-area');
+                    try {
+                        slot.appendChild(Viz.areaSummary(prep.records.filter(function (p) { return p.area === id; }), prep));
+                    } catch (err) { console.error('Viz: area summary failed', err); }
+                });
+            }
             done(el);
             jumpToHash();
         });

@@ -29,6 +29,7 @@ topics: Affective computing
 
 ### Ongoing | Faithful Action-unit Causal Reasoning for Counterfactually Faithful Emotion Explanations
 authors: **Van Thong Huynh**, **Hong Hai Nguyen**, **Thuy Pham**, **Trong Nghia Nguyen**, Soo-Hyung Kim
+area: foundations-of-causal-llms-and-neuro-symbolic-ai
 topics: Affective computing
 
 ### Ongoing | A Shared Latent for Partially-Labeled Multi-Task Facial Affect Recognition
@@ -37,6 +38,7 @@ topics: Affective computing
 
 ### Ongoing | From Recognition to Reasoning: A Survey of Audio-Visual Emotion Understanding with Multimodal Large Language Models
 authors: **Van Thong Huynh**, **Hong Hai Nguyen**, **Trong Nghia Nguyen**, **Quoc Tien Nguyen**, Hyung-Jeong Yang, Soo-Hyung Kim
+area: foundations-of-causal-llms-and-neuro-symbolic-ai
 topics: Affective computing; Video understanding
 
 ### Ongoing | Probing the Temporal Facial-Affect Content of Image and Video Foundation Representations
@@ -45,10 +47,12 @@ topics: Affective computing; Video understanding
 
 ### Ongoing | Subject Self-Calibration and Channel-Agnostic Encoding for Cross-Corpus Pain Assessment from Autonomic Signals
 authors: **Van Thong Huynh**, **Hong Hai Nguyen**, **Trong Nghia Nguyen**, **Quoc Tien Nguyen**, Hyungjeong Yang, Soo-Hyung Kim
+area: causal-ai-in-healthcare
 topics: Health & medical AI; Physiological signals
 
 ### Ongoing | Trustworthy Multimodal Fusion of Physiological Signals for Pain Decoding
 authors: Thanh Tri Pham, **Hong Hai Nguyen**, **Thi Thuy Pham**, **Trong Nghia Nguyen**, **Van Thong Huynh**
+area: causal-ai-in-healthcare
 topics: Health & medical AI; Physiological signals
 
 ### Ongoing | Decomposing Facial Emotion Recognition Accuracy with a Leakage-Safe Instrument
@@ -77,6 +81,7 @@ topics: Health & medical AI
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Hansung Yu, Chul Lee
 venue: Journal of Visual Communication and Image Representation
 venue_short: JVCIR 2025
+area: physics-informed-causal-ai
 topics: Image enhancement
 
 ### 2025 | Multilevel Spatial-Temporal Feature Analysis for Generic Event Boundary Detection in Videos
@@ -84,6 +89,7 @@ authors: **Van Thong Huynh**, Seungwon Kim, Hyung-Jeong Yang, Soo-Hyung Kim
 venue: Computer Vision and Image Understanding
 venue_short: CVIU 2025
 link: https://doi.org/10.1016/j.cviu.2025.104429
+area: causal-video-understanding
 topics: Video understanding
 
 ### 2025 | Big team science reveals promises and limitations of machine learning efforts to model the physiological basis of affective experience
@@ -117,6 +123,7 @@ authors: **Van Thong Huynh**, Hyung-Jeong Yang, Guee-Sang Lee, Soo-Hyung Kim
 venue: Pattern Recognition Letters (IF: 5.1)
 venue_short: PRL 2023
 link: https://www.sciencedirect.com/science/article/abs/pii/S016786552300199X
+area: causal-video-understanding
 topics: Affective computing; Video understanding
 
 ### 2023 | Empirical study for worker engagement in collaborative robot programming
@@ -131,6 +138,7 @@ authors: **Van Thong Huynh**, Hyung-Jeong Yang, Guee-Sang Lee, Soo Hyung Kim
 venue: IEEE MultiMedia (IF: 5.633, JCR10%)
 venue_short: IEEE MM 2021
 link: https://ieeexplore.ieee.org/document/9431699
+area: causal-video-understanding
 topics: Affective computing; Video understanding
 
 ### 2021 | D2C-Based Hybrid Network for Predicting Group Cohesion Scores
@@ -167,6 +175,7 @@ venue: Multi-disciplinary Trends in Artificial Intelligence (MIWAI 2026), Lectur
 venue_short: MIWAI 2026
 series: LNAI
 link: https://link.springer.com/chapter/10.1007/978-981-92-6510-7_37
+area: causal-ai-in-healthcare
 topics: Health & medical AI; Segmentation
 
 ### 2026 | CF-Net: Conflict Fusion with Speaker Normalization and Certainty Weighting for Hesitancy Recognition
@@ -198,18 +207,21 @@ topics: Health & medical AI
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Chul Lee
 venue: International Workshop on Advanced Imaging Technology (IWAIT) 2023
 venue_short: IWAIT 2023
+area: physics-informed-causal-ai
 topics: Image enhancement
 
 ### 2023 | Deep Unfolding Network with Physics-Based Priors for Underwater Image Enhancement
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Chul Lee
 venue: IEEE International Conference on Image Processing (ICIP)
 venue_short: ICIP 2023
+area: physics-informed-causal-ai
 topics: Image enhancement
 
 ### 2023 | Deep Unfolded Underwater Image Enhancement Based on Extreme Channels Prior
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Chul Lee
 venue: Proc. APSIPA Annual Summit and Conference (ASC)
 venue_short: APSIPA ASC 2023
+area: physics-informed-causal-ai
 topics: Image enhancement
 
 ### 2023 | Multiscale Transformer-Based for Multimodal Affective States Estimation from Physiological Signals
@@ -225,6 +237,7 @@ authors: Nguyen Quang Vinh, **Van Thong Huynh**, Soo-Hyung Kim
 venue: British Machine Vision Conference (BMVC 2023)
 venue_short: BMVC 2023
 link: https://proceedings.bmvc2023.org/806/
+area: causal-ai-in-healthcare
 topics: Health & medical AI; Segmentation
 
 ### 2023 | DCTM: Dilated Convolutional Transformer Model for Multimodal Engagement Estimation in Conversation
@@ -239,6 +252,7 @@ authors: **Ngoc Tu Vu**, **Van Thong Huynh**, **Trong Nghia Nguyen**, Soo-Hyung 
 venue: CVPR 2023 Workshop on Affective Behavior Analysis in-the-wild
 venue_short: CVPRW 2023
 link: https://ieeexplore.ieee.org/document/10208411
+area: causal-video-understanding
 topics: Affective computing; Video understanding
 
 ### 2022 | Facial Expression Classification using Fusion of Deep Neural Network in Video
@@ -246,6 +260,7 @@ authors: Kim Ngan Phan, **Hong-Hai Nguyen**, **Van Thong Huynh**, Soo-Hyung Kim
 venue: CVPR 2022 Workshop on Affective Behavior Analysis in-the-wild (ABAW)
 venue_short: CVPRW 2022
 link: https://ieeexplore.ieee.org/document/9856987
+area: causal-video-understanding
 topics: Affective computing; Video understanding
 
 ### 2022 | An Ensemble Approach for Facial Expression Analysis and Action Unit Detection in-the-wild Video
@@ -253,6 +268,7 @@ authors: **Hong-Hai Nguyen**, **Van Thong Huynh**, Soo-Hyung Kim
 venue: CVPR 2022 Workshop on Affective Behavior Analysis in-the-wild (ABAW)
 venue_short: CVPRW 2022
 link: https://ieeexplore.ieee.org/abstract/document/9857161
+area: causal-video-understanding
 topics: Affective computing; Video understanding
 
 ### 2021 | The 2nd Korean Emotion Recognition Challenge: Methods and Results
@@ -267,6 +283,7 @@ authors: **Van Thong Huynh**, Hyung-Jeong Yang, Guee-Sang Lee, Soo-Hyung Kim
 venue: 15th IEEE International Conference on Automatic Face and Gesture Recognition (FG 2020)
 venue_short: FG 2020
 link: https://ieeexplore.ieee.org/document/9320185
+area: causal-ai-in-healthcare
 topics: Affective computing; Health & medical AI
 
 ### 2020 | Vietnamese Punctuation Prediction Using Deep Neural Networks
