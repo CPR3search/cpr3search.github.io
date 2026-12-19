@@ -146,16 +146,40 @@ var Content = (function () {
         });
     }
 
+    function list(v) { return (v || '').split(';').map(function (x) { return x.trim(); }).filter(Boolean); }
+
+    /* Research areas: the "Research Areas" section of research.md (every section if
+       the file has no such heading). id: overrides the anchor; pillars/formerly are lists. */
     function research() {
         return loadParsed('research').then(function (sections) {
             if (!sections) return null;
+            var areas = sections.filter(function (s) { return /research areas/i.test(s.name); });
             var out = [];
-            sections.forEach(function (s) {
+            (areas.length ? areas : sections).forEach(function (s) {
                 s.entries.forEach(function (e) {
-                    out.push(assign({ title: e.head[0], id: slug(e.head[0]), description: e.text }, e.fields));
+                    var a = { title: e.head.join(' | '), description: e.text };
+                    for (var k in e.fields) a[k] = e.fields[k];
+                    a.id = a.id || slug(a.title);
+                    a.pillars = list(a.pillars);
+                    a.formerly = list(a.formerly);
+                    out.push(a);
                 });
             });
             return out;
+        });
+    }
+
+    /* The research philosophy on research.md: principles + vision/mission */
+    function researchIntro() {
+        return loadParsed('research').then(function (sections) {
+            if (!sections) return null;
+            var pick = function (re) { return (sections.filter(function (s) { return re.test(s.name); })[0] || { entries: [] }).entries; };
+            return {
+                principles: pick(/principles/i).map(function (e) {
+                    return { name: e.head[0], lead: e.head.slice(1).join(' | '), methods: list(e.fields.methods), description: e.text };
+                }),
+                statements: pick(/vision/i).map(function (e) { return { title: e.head[0], text: e.text }; })
+            };
         });
     }
 
@@ -179,6 +203,7 @@ var Content = (function () {
         people: people,
         awards: awards,
         research: research,
+        researchIntro: researchIntro,
         news: news,
         slug: slug,
         dateKey: dateKey

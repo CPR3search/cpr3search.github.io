@@ -66,6 +66,10 @@
   /* On-accent text (avatars, skip-link, badges over accent) */
   --color-on-accent: #ffffff;
 
+  /* Logo mark: navy = causal + predictive, orange = reflective */
+  --logo-ink: #1a4480;
+  --logo-accent: #dd6a3c;
+
   /* Chart series (Publications overview). Validated as a categorical set:
      lightness band, chroma, color-blind separation and 3:1 contrast on
      the surface. Change them together and re-validate. */
@@ -261,6 +265,9 @@
   --color-footer-border: rgba(233, 238, 246, 0.12);
 
   --color-on-accent: #0f1826;
+
+  --logo-ink: #5b9df2;
+  --logo-accent: #ef8a5c;
 
   /* Chart series: own dark steps, validated against the dark surface */
   --series-journal: #5b9df2;

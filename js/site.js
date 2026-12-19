@@ -11,16 +11,21 @@
    ========================================================== */
 
 var SITE = {
-    name: 'Causal Perception and Reasoning',
-    shortName: 'CPR',
-    tagline: 'A research group in Ho Chi Minh City, Vietnam, working on causal reasoning for machine perception.',
+    name: 'Computational Perception and Reasoning',
+    shortName: 'CPR Intelligence',
+    /* The research philosophy: shown under the name in the footer and on Home */
+    pillars: 'Causal · Predictive · Reflective',
+    tagline: 'Beyond recognition, towards understanding. A research group in Ho Chi Minh City, Vietnam.',
     email: 'contact@cpr.ai.vn',
     /* Show "Ongoing" (in preparation) entries from content/publications.md?
        false hides them everywhere: Publications, profiles and Research. */
     showOngoing: false,
-    /* Root-relative so they resolve from any depth (e.g. /members/x.html) */
-    logo: '/logo.svg',
-    footerLogo: '/logo_full_dark.png',
+    /* The mark (also in /logo.svg): Causal -> Predictive -> Reflective nodes in a loop.
+       Drawn inline so its colors follow the theme (--logo-ink, --logo-accent). */
+    mark: function (cls) {
+        return '<svg class="cpr-mark' + (cls ? ' ' + cls : '') + '" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+            '<path class="mk-ink mk-line" d="M41.43 13.8A20.5 20.5 0 0 1 52.44 30.48" fill="none" stroke-width="3.6" stroke-linecap="round"/><path class="mk-ink" d="M52.68 33.67L55.88 28.21L48.7 28.75Z"/><path class="mk-ink mk-line" d="M43.05 49.27A20.5 20.5 0 0 1 23.1 50.47" fill="none" stroke-width="3.6" stroke-linecap="round"/><path class="mk-ink" d="M20.22 49.08L23.34 54.58L26.46 48.09Z"/><path class="mk-acc mk-line" d="M11.52 32.93A20.5 20.5 0 0 1 20.46 15.06" fill="none" stroke-width="3.6" stroke-linecap="round"/><path class="mk-acc" d="M23.1 13.26L16.78 13.21L20.83 19.16Z"/><circle class="mk-ink" cx="32" cy="11.5" r="5.6"/><circle class="mk-ink" cx="49.75" cy="42.25" r="5.6"/><circle class="mk-acc" cx="14.25" cy="42.25" r="5.6"/></svg>';
+    },
     nav: [
         { id: 'home', label: 'Home', href: '/' },
         { id: 'research', label: 'Research', href: '/research.html' },
@@ -49,7 +54,7 @@ var SITE = {
     var header =
         '<header class="site-header"><div class="container header-inner">' +
         '<div class="header-left"><a href="/" class="logo">' +
-        '<img class="logo-img logo-img--header" src="' + SITE.logo + '" alt="' + SITE.shortName + ' logo">' +
+        SITE.mark('logo-img--header') +
         '<span class="logo__full">' + SITE.name + '</span><span class="logo__short">' + SITE.shortName + '</span></a></div>' +
         '<nav class="main-nav" id="main-nav" aria-label="Main navigation">' + links + '</nav>' +
         '<div class="header-right">' +
@@ -110,13 +115,15 @@ var SITE = {
         var footer =
             '<footer class="site-footer"><div class="container">' +
             '<div class="footer-inner">' +
-            '<div class="footer-brand"><a href="/" class="logo"><img class="logo-img logo-img--footer" src="' + SITE.footerLogo + '" alt="' + SITE.name + ' logo"></a>' +
+            '<div class="footer-brand"><a href="/" class="footer-logo" aria-label="' + SITE.shortName + ', home">' + SITE.mark('cpr-mark--footer') +
+            '<span class="footer-logo__text"><span class="footer-logo__name">' + SITE.name + '</span>' +
+            '<span class="footer-logo__pillars">' + SITE.pillars + '</span></span></a>' +
             '<p>' + SITE.tagline + '</p></div>' +
             '<div class="footer-links"><h4>Contact</h4><ul>' +
             '<li><a href="mailto:' + SITE.email + '">' + SITE.email + '</a></li>' +
             '<li><a href="/join.html">Join us</a></li></ul></div>' +
             '</div>' +
-            '<div class="footer-bottom"><p>&copy; ' + year + ' ' + SITE.shortName + ' — ' + SITE.name + ' Research Group.</p></div>' +
+            '<div class="footer-bottom"><p>&copy; ' + year + ' ' + SITE.shortName + ' · ' + SITE.name + '.</p></div>' +
             '</div></footer>';
         if (main) main.insertAdjacentHTML('afterend', footer);
 

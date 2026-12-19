@@ -12,7 +12,7 @@
 ## Who we're looking for
 
 ### PhD students
-You want to spend several years on one hard question in causal reasoning for perception, and to turn it into a thesis and papers at top venues.
+You want to spend several years on one hard question in causal, predictive, or reflective intelligence, and to turn it into a thesis and papers at top venues.
 
 ### Master's students
 You want a focused project of one to two years in one of our research areas, aiming for a workshop or conference paper.
@@ -28,7 +28,7 @@ You are an academic or industry researcher working on video, documents, healthca
 ### Agentic AI Builders
 for: Students who want to build and ship AI agents, not only read about them
 lead: **[Van-Thong Huynh](/members/vthuynh.html)**
-We build working agent applications: LLM agents that use tools, plan multi-step tasks and act on real data. Our angle is causal, so the agents reason about why things happen and what will change when they act. Each project goes from an idea to a working product, a demo and released code.
+We build working agent applications: LLM agents that use tools, plan multi-step tasks and act on real data. Our angle is causal, predictive, and reflective: the agents reason about why things happen, anticipate what will change when they act, and check their own results. Each project goes from an idea to a working product, a demo and released code.
 
 ### CPR Challenge Team
 for: Students who want to compete in international AI challenges
