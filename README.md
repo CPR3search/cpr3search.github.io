@@ -1,6 +1,6 @@
-# CPR — Causal Perception and Reasoning Research Group
+# CPR Intelligence — Computational Perception and Reasoning
 
-Static website for the [Causal Perception and Reasoning (CPR)](https://cpr.ai.vn/) research group, Ho Chi Minh City, Vietnam. Plain HTML, CSS, and JavaScript with no build step, served by GitHub Pages from the `main` branch.
+Static website for [CPR Intelligence](https://cpr.ai.vn/), the Computational Perception and Reasoning research group in Ho Chi Minh City, Vietnam. Research philosophy: causal, predictive, and reflective intelligence; beyond recognition, towards understanding. Plain HTML, CSS, and JavaScript with no build step, served by GitHub Pages from the `main` branch.
 
 ## Run locally
 
@@ -94,4 +94,4 @@ Push to `main`. GitHub Pages serves the repository root, and `CNAME` maps it to 
 
 ## License
 
-© 2026 CPR — Causal Perception and Reasoning Research Group. All rights reserved.
+© 2026 CPR Intelligence · Computational Perception and Reasoning. All rights reserved.

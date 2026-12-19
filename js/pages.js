@@ -126,17 +126,20 @@ var Pages = (function () {
     function research() {
         var el = $('research-content');
         if (!el) return;
-        Promise.all([Content.research(), Content.publications(), Content.people()]).then(function (r) {
-            var areas = r[0], pubs = r[1] || [], patterns = UI.aliasPatterns(r[2]);
+        Promise.all([Content.research(), Content.publications(), Content.people(), Content.researchIntro()]).then(function (r) {
+            var areas = r[0], pubs = r[1] || [], patterns = UI.aliasPatterns(r[2]), intro = r[3];
             if (!areas) return fail(el, 'research areas');
             var prep = window.Viz ? prepare(pubs, [], r[2]) : null;
 
-            var html = UI.jumpNav(areas.map(function (a) { return { id: a.id, label: a.title }; }), 'Research areas');
+            var html = philosophy(intro);
+            html += UI.jumpNav(areas.map(function (a) { return { id: a.id, label: a.title }; }), 'Research areas');
             areas.forEach(function (a) {
                 var related = pubs.filter(function (p) { return p.area === a.id; }).sort(byNewest);
                 var buttons = UI.button('Publications', a.link) + UI.button('Code', a.code) + UI.button('Demo', a.demo);
                 html += '<section class="research-area fade-in" id="' + UI.esc(a.id) + '">' +
-                    '<h2 class="section-label">' + UI.esc(a.title) + '</h2>' +
+                    /* Earlier anchors for this area, so old links still land here */
+                    a.formerly.map(function (f) { return '<span class="anchor-alias" id="' + UI.esc(f) + '"></span>'; }).join('') +
+                    '<div class="research-area__head"><h2 class="section-label">' + UI.esc(a.title) + '</h2>' + pillarTags(a.pillars) + '</div>' +
                     (a.description ? '<p class="prose">' + UI.inline(a.description) + '</p>' : '') +
                     (a.team ? '<p class="meta-line"><span class="meta-label">People</span>' + UI.authors(a.team, patterns) + '</p>' : '') +
                     (prep ? '<div class="area-glance-slot" data-area="' + UI.esc(a.id) + '"></div>' : '') +
@@ -159,6 +162,37 @@ var Pages = (function () {
             jumpToHash();
         });
     }
+
+    /* Research philosophy: the three principles as cards, then vision and mission */
+    function philosophy(intro) {
+        if (!intro || !intro.principles.length) return '';
+        var cards = intro.principles.map(function (p, i) {
+            return '<article class="card principle' + (i === intro.principles.length - 1 ? ' principle--accent' : '') + '">' +
+                '<p class="principle__name"><span class="pillar-row__letter' + (i === intro.principles.length - 1 ? ' pillar-row__letter--r' : '') + '">' +
+                UI.esc(p.name.charAt(0)) + '</span>' + UI.esc(p.name) + '</p>' +
+                (p.lead ? '<h3 class="principle__lead">' + UI.esc(p.lead) + '</h3>' : '') +
+                (p.description ? '<p class="principle__text">' + UI.inline(p.description) + '</p>' : '') +
+                (p.methods.length ? '<ul class="principle__methods">' + p.methods.map(function (m) { return '<li>' + UI.esc(m) + '</li>'; }).join('') + '</ul>' : '') +
+                '</article>';
+        }).join('');
+        var statements = intro.statements.map(function (st) {
+            return '<div class="statement"><h3 class="statement__title">' + UI.esc(st.title) + '</h3><p>' + UI.inline(st.text) + '</p></div>';
+        }).join('');
+        return '<section class="philosophy fade-in" id="philosophy" aria-labelledby="philosophy-title">' +
+            '<h2 class="section-label" id="philosophy-title">Causal · Predictive · Reflective</h2>' +
+            '<div class="principle-grid">' + cards + '</div>' +
+            (statements ? '<div class="statement-grid">' + statements + '</div>' : '') +
+            '</section>';
+    }
+
+    /* C / P / R letters for an area's pillars (names in the tooltip and for screen readers) */
+    function pillarTags(pillars) {
+        if (!pillars || !pillars.length) return '';
+        return '<p class="pillar-tags" aria-label="Relies on: ' + UI.esc(pillars.join(', ')) + '">' + pillars.map(function (p) {
+            return '<span class="pillar-row__letter' + (/^reflect/i.test(p) ? ' pillar-row__letter--r' : '') + '" title="' + UI.esc(p) + '" aria-hidden="true">' + UI.esc(p.charAt(0)) + '</span>';
+        }).join('') + '</p>';
+    }
+
 
     /* ── People ─────────────────────────────────────────── */
     function people() {

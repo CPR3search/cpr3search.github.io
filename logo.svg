@@ -1,36 +1,10 @@
-<?xml version="1.0" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 20010904//EN"
- "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg version="1.0" xmlns="http://www.w3.org/2000/svg"
- width="1133.000000pt" height="750.000000pt" viewBox="0 0 1133.000000 750.000000"
- preserveAspectRatio="xMidYMid meet">
-<metadata>
-Created by potrace 1.16, written by Peter Selinger 2001-2019
-</metadata>
-<g transform="translate(0.000000,750.000000) scale(0.100000,-0.100000)"
-fill="#1a4480" stroke="none">
-<path d="M3470 7163 c-99 -6 -323 -34 -430 -54 -589 -112 -1155 -382 -1609
--768 -685 -581 -1110 -1396 -1192 -2284 -17 -191 -7 -605 21 -782 113 -738
-441 -1387 965 -1910 538 -538 1208 -870 1985 -986 176 -27 609 -37 801 -19
-1092 98 2080 700 2648 1612 168 268 309 582 366 813 l22 90 614 2 c362 1 657
-6 719 13 866 91 1607 663 1879 1453 87 252 116 450 108 740 -7 274 -42 452
--133 687 -114 290 -273 529 -505 756 -331 322 -739 528 -1205 608 -176 31
--385 36 -1496 36 l-1118 0 0 -1877 c0 -1983 1 -1937 -45 -2153 -58 -277 -181
--563 -326 -757 -89 -119 -304 -337 -414 -420 -350 -264 -709 -413 -1130 -469
--147 -20 -437 -20 -590 1 -429 57 -849 240 -1175 513 -886 741 -1075 2010
--444 2973 115 176 250 330 407 465 341 293 716 466 1172 541 156 25 526 25
-680 0 250 -41 443 -101 663 -207 330 -159 614 -391 830 -678 l92 -123 0 808 0
-809 -112 68 c-604 366 -1324 542 -2048 499z m4806 -1194 c377 -52 692 -322
-800 -684 36 -121 45 -321 19 -446 -72 -357 -340 -641 -697 -739 -120 -33 -247
--39 -750 -40 l-478 0 0 960 0 960 514 0 c315 0 545 -4 592 -11z"/>
-<path d="M9160 7131 c497 -178 896 -500 1172 -947 310 -502 413 -1130 282
--1723 -179 -811 -763 -1450 -1527 -1672 -153 -44 -425 -89 -544 -89 -7 0 -13
--7 -13 -16 0 -9 239 -537 532 -1175 l531 -1159 749 0 c411 0 748 3 748 7 0 4
--230 482 -512 1062 -281 581 -558 1151 -614 1268 l-103 212 117 69 c497 295
-882 803 1031 1362 71 267 98 580 72 845 -36 366 -175 761 -375 1058 -282 421
--696 739 -1160 892 l-136 45 -178 -1 -177 0 105 -38z"/>
-<path d="M7091 2412 c-178 -478 -293 -686 -542 -975 -111 -130 -381 -401 -538
--542 l-100 -90 -1 -227 0 -228 630 0 630 0 0 1130 c0 622 -1 1130 -2 1130 -2
-0 -36 -89 -77 -198z"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CPR Intelligence logo: Causal, Predictive and Reflective nodes in a loop">
+  <!-- CPR Intelligence mark: three linked nodes, Causal -> Predictive -> Reflective.
+       Navy = causal and predictive; orange = reflective, feeding back into the loop.
+       The site draws an inline copy of this mark (js/site.js) so it follows the theme. -->
+  <style>
+    .mk-ink { fill: #1a4480; } .mk-acc { fill: #dd6a3c; }
+    .mk-line.mk-ink { fill: none; stroke: #1a4480; } .mk-line.mk-acc { fill: none; stroke: #dd6a3c; }
+  </style>
+  <path class="mk-ink mk-line" d="M41.43 13.8A20.5 20.5 0 0 1 52.44 30.48" fill="none" stroke-width="3.6" stroke-linecap="round"/><path class="mk-ink" d="M52.68 33.67L55.88 28.21L48.7 28.75Z"/><path class="mk-ink mk-line" d="M43.05 49.27A20.5 20.5 0 0 1 23.1 50.47" fill="none" stroke-width="3.6" stroke-linecap="round"/><path class="mk-ink" d="M20.22 49.08L23.34 54.58L26.46 48.09Z"/><path class="mk-acc mk-line" d="M11.52 32.93A20.5 20.5 0 0 1 20.46 15.06" fill="none" stroke-width="3.6" stroke-linecap="round"/><path class="mk-acc" d="M23.1 13.26L16.78 13.21L20.83 19.16Z"/><circle class="mk-ink" cx="32" cy="11.5" r="5.6"/><circle class="mk-ink" cx="49.75" cy="42.25" r="5.6"/><circle class="mk-acc" cx="14.25" cy="42.25" r="5.6"/>
 </svg>

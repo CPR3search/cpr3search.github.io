@@ -57,12 +57,13 @@
     .logo__short { display: inline; }
 }
 
-.logo-img--header {
-    width: 1.7rem;
-    height: 1.7rem;
-    border-radius: var(--radius-sm);
-    object-fit: contain;
-}
+/* The CPR Intelligence mark (inline SVG from js/site.js) */
+.cpr-mark { display: block; flex: none; }
+.cpr-mark .mk-ink { fill: var(--logo-ink); }
+.cpr-mark .mk-acc { fill: var(--logo-accent); }
+.cpr-mark .mk-line.mk-ink { fill: none; stroke: var(--logo-ink); }
+.cpr-mark .mk-line.mk-acc { fill: none; stroke: var(--logo-accent); }
+.logo-img--header { width: 1.9rem; height: 1.9rem; }
 
 .main-nav {
     display: flex;
@@ -118,10 +119,12 @@
 }
 
 .footer-brand { max-width: 26rem; }
-.footer-brand .logo-img--footer { height: 1.5rem; width: auto; margin-bottom: var(--spacing-2); }
-/* The footer logo is light-on-dark artwork; the footer is only dark in the
-   dark theme, so render it as a dark mark everywhere else. */
-:root:not([data-theme="dark"]) .footer-brand .logo-img--footer { filter: brightness(0); opacity: 0.85; }
+.footer-logo { display: inline-flex; align-items: center; gap: var(--spacing-3); margin-bottom: var(--spacing-3); color: var(--color-text-primary); text-decoration: none; }
+.footer-logo:hover { text-decoration: none; color: var(--color-text-primary); }
+.cpr-mark--footer { width: 2.75rem; height: 2.75rem; }
+.footer-logo__text { display: flex; flex-direction: column; }
+.footer-logo__name { font-weight: 900; font-size: 1rem; line-height: 1.2; }
+.footer-logo__pillars { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-muted); margin-top: 3px; }
 .footer-brand p { color: var(--color-text-muted); font-size: var(--font-size-caption); }
 
 .footer-links h4 {
