@@ -56,7 +56,7 @@ pillars: Causal; Predictive
 formerly: causal-video-understanding
 summary: Grounding video into events, explaining what triggered them, and anticipating what comes next.
 team: **Van-Thong Huynh**
-We go beyond recognizing *what* happens in a video to explaining *why* it happens and anticipating what happens next. Vision-language models (VLMs) first ground raw video into a stream of textual events, actions, and expressions; large language models (LLMs) and causal frameworks then reason about the triggers that connect those events and the dynamics that carry them forward.
+We go beyond recognizing *what* happens in a video to explaining *why*, and to anticipating what happens next. Vision-language models (VLMs) first ground raw video into a stream of textual events, actions, and expressions; large language models (LLMs) and causal frameworks then reason about the triggers that connect those events and the dynamics that carry them forward.
 
 ### Predictive and Causal Healthcare AI
 id: healthcare-ai
