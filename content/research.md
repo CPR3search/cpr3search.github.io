@@ -86,3 +86,9 @@ pillars: Causal; Reflective
 formerly: foundations-of-causal-llms-and-neuro-symbolic-ai
 summary: Do models infer cause and effect, or recall it? Checking and correcting what LLMs and VLMs claim.
 We test where LLMs and VLMs reason about cause and effect and where they only reproduce causal-sounding text, and we pair them with symbolic tools that perform the inference the model cannot. We also study how a model can check its answers against evidence and correct them. One question runs through this work: does the model infer cause and effect, or recall it?
+
+### Embodied Perception and Robot Learning
+id: robot-learning
+pillars: Causal; Predictive; Reflective
+summary: A new direction: robots that perceive a scene, predict what their actions will change, and recover when they are wrong.
+Here all three principles meet in a physical system. A robot has to perceive its surroundings, understand the physical causes behind what it sees, predict what each action will change through action-conditioned world models, and notice and recover from its own failures by updating what it remembers. We see this as the natural test bed for causal, predictive, and reflective intelligence beyond the screen.
