@@ -23,7 +23,14 @@ h3 { font-family: var(--font-display); font-size: 1.05rem; font-weight: var(--fo
 
 /* ── Page header + sections ─────────────────────────── */
 main { padding-bottom: var(--spacing-8); }
-.page-header { margin: var(--spacing-10) 0 var(--spacing-6); }
+.page-header { position: relative; isolation: isolate; margin: 0 0 var(--spacing-8); padding: var(--spacing-10) 0 var(--spacing-8); }
+/* Page headers share the Home band: an accent wash edge to edge (js/bg.js adds the live network) */
+.page-header::before {
+    content: ""; position: absolute; z-index: -2; top: 0; bottom: 0; left: 50%;
+    width: 100vw; transform: translateX(-50%);
+    background: linear-gradient(180deg, var(--color-accent-glow), transparent);
+    border-bottom: 1px solid var(--color-border);
+}
 .page-header h1 { margin-bottom: var(--spacing-2); }
 .page-header p { color: var(--color-text-muted); max-width: 46rem; }
 
@@ -269,17 +276,18 @@ main { overflow-x: clip; }
     background: linear-gradient(180deg, var(--color-accent-glow), transparent);
     border-bottom: 1px solid var(--color-border);
 }
-.hero-band::after {
-    content: ""; position: absolute; z-index: -1; top: 50%; left: calc(100% + 2rem);
-    width: min(17rem, calc((100vw - 100%) / 2 - 4rem)); aspect-ratio: 10 / 9;
-    transform: translateY(-50%);
-    background-color: var(--color-accent); opacity: 0.3;
-    -webkit-mask: url("/images/causal-graph.svg") center / contain no-repeat;
-    mask: url("/images/causal-graph.svg") center / contain no-repeat;
-    pointer-events: none;
+/* Live "reasoning network" (js/bg.js): full-bleed canvas behind the band, faded
+   where the text sits so it never competes with it */
+.live-bg {
+    position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%;
+    width: 100vw; height: 100%; transform: translateX(-50%); pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.22) 30%, rgba(0, 0, 0, 0.22) 70%, #000 100%);
+    mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.22) 30%, rgba(0, 0, 0, 0.22) 70%, #000 100%);
 }
-[data-theme="dark"] .hero-band::after { opacity: 0.35; }
-@media (max-width: 1199px) { .hero-band::after { display: none; } }
+@media (max-width: 720px) {
+    .live-bg { -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.18)); mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.18)); }
+}
+@media (forced-colors: active) { .live-bg { display: none; } }
 .about__logo {
     width: 6.5rem; height: 6.5rem; border-radius: var(--radius-lg);
     background: var(--color-accent-glow);

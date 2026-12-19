@@ -164,6 +164,15 @@ var SITE = {
         }
         reveal(document);
 
+        /* Live background for the intro band and page headers (js/bg.js), loaded here
+           so every page and template gets it without its own <script> tag */
+        if (document.querySelector('[data-live-bg], main .page-header')) {
+            var bg = document.createElement('script');
+            bg.src = '/js/bg.js';
+            bg.defer = true;
+            document.body.appendChild(bg);
+        }
+
         /* Protected email links written in the HTML */
         decodeEmails(document);
 
