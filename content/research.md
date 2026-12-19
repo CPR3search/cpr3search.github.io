@@ -48,7 +48,7 @@ To advance causal, predictive, and reflective intelligence through fundamental l
 id: affective-perception
 pillars: Causal; Predictive; Reflective
 summary: Recognizing emotion, engagement, and pain from faces, voices, and body signals, and explaining what drives them.
-Affective computing is where the group began, and it remains our largest body of work. We recognize emotion, engagement, facial action units, and pain from video, audio, and physiological signals, including in-the-wild challenge settings. Current work moves from recognition to understanding: what causes an affective change, how affect evolves over time, and when a prediction should be trusted.
+Affective computing is where the group began and remains our largest body of work. We recognize emotion, engagement, facial action units, and pain from video, audio, and physiological signals, including in-the-wild challenge settings. Current work moves from recognition to understanding: what causes an affective change, how affect evolves over time, and when a prediction should be trusted.
 
 ### Video Understanding: Why and What Next
 id: video-understanding
