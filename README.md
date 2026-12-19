@@ -77,8 +77,9 @@ Start from `templates/`: a generic page, a member profile, or a paper page. `tem
 │   ├── content.js        Loads and parses content/*.md (one parser for all files)
 │   ├── ui.js             Shared blocks: paper, person, award, news item, area card
 │   ├── pages.js          Builds each page from content.js + ui.js
+│   ├── viz.js            Charts: Publications overview, Home figures, profile and area summaries
+│   ├── bg.js             Live network background behind the Home intro and page headers
 │   └── lightbox.js       Tap-to-enlarge figures on paper pages
-├── images/               causal-graph.svg (Home intro motif)
 └── templates/            Starting points for new pages
 ```
 

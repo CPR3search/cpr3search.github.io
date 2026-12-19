@@ -15,6 +15,9 @@ var SITE = {
     shortName: 'CPR Intelligence',
     /* The research philosophy: shown under the name in the footer and on Home */
     pillars: 'Causal · Predictive · Reflective',
+    /* Live background behind the Home intro and page headers (js/bg.js):
+       'network' | 'flow' | 'contour' | 'grid'. Preview any with ?bg=<style>. */
+    background: 'contour',
     tagline: 'Beyond recognition, towards understanding. A research group in Ho Chi Minh City, Vietnam.',
     email: 'contact@cpr.ai.vn',
     /* Show "Ongoing" (in preparation) entries from content/publications.md?
@@ -163,6 +166,15 @@ var SITE = {
             }, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
         }
         reveal(document);
+
+        /* Live background for the intro band and page headers (js/bg.js), loaded here
+           so every page and template gets it without its own <script> tag */
+        if (document.querySelector('[data-live-bg], main .page-header')) {
+            var bg = document.createElement('script');
+            bg.src = '/js/bg.js';
+            bg.defer = true;
+            document.body.appendChild(bg);
+        }
 
         /* Protected email links written in the HTML */
         decodeEmails(document);
