@@ -17,7 +17,7 @@ var SITE = {
     pillars: 'Causal · Predictive · Reflective',
     /* Live background behind the Home intro and page headers (js/bg.js):
        'network' | 'flow' | 'contour' | 'grid'. Preview any with ?bg=<style>. */
-    background: 'network',
+    background: 'contour',
     tagline: 'Beyond recognition, towards understanding. A research group in Ho Chi Minh City, Vietnam.',
     email: 'contact@cpr.ai.vn',
     /* Show "Ongoing" (in preparation) entries from content/publications.md?
