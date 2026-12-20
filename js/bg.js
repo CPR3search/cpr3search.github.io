@@ -303,11 +303,77 @@
         update();
     }
 
+    /* ── Home intro: the logo explains itself ──────────────
+       The mark draws in (nodes C, P, R pop in, arcs draw), then a dot
+       travels its loop C -> P -> R -> C. Each node it reaches beats, and
+       the matching item in the pillar row (Causal, Predictive,
+       Reflective) lights up. Paused off screen and in background tabs;
+       nothing moves with reduced motion. */
+    function heroMotion() {
+        var host = document.querySelector('.hero-band');
+        var mark = host && host.querySelector('.about__logo .cpr-mark');
+        if (!mark || reduced.matches) return;
+        var arcs = mark.querySelectorAll('path.mk-line');                 /* C->P, P->R, R->C */
+        var heads = mark.querySelectorAll('path:not(.mk-line)');
+        var nodes = mark.querySelectorAll('circle');                      /* C, P, R */
+        var items = host.querySelectorAll('.pillar-row li');
+        if (arcs.length !== 3 || nodes.length !== 3) return;
+
+        for (var i = 0; i < 3; i++) {
+            arcs[i].setAttribute('pathLength', '1');
+            arcs[i].style.setProperty('--d', (0.45 + i * 0.25) + 's');
+            if (heads[i]) heads[i].style.setProperty('--d', (0.8 + i * 0.25) + 's');
+            nodes[i].style.setProperty('--d', (0.1 + i * 0.12) + 's');
+        }
+        for (var j = 0; j < items.length; j++) items[j].style.setProperty('--d', (1.1 + j * 0.15) + 's');
+        host.classList.add('hero-anim');
+
+        var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('r', '2.6');
+        dot.setAttribute('class', 'hero-dot');
+        dot.style.opacity = '0';
+        mark.appendChild(dot);
+
+        var SEG = 1900, seg = 0, t = 0, raf = 0, last = 0, ready = false, visible = true;
+        function arrive(k) {
+            nodes[k].classList.remove('is-beat'); void nodes[k].getBBox(); nodes[k].classList.add('is-beat');
+            for (var m = 0; m < items.length; m++) items[m].classList.toggle('is-active', m === k);
+        }
+        function frame(now) {
+            var dt = last ? Math.min(now - last, 50) : 16;
+            last = now;
+            t += dt / SEG;
+            if (t >= 1) { t = 0; seg = (seg + 1) % 3; arrive(seg); }
+            var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            var path = arcs[seg], pt = path.getPointAtLength(path.getTotalLength() * e);
+            dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+            dot.classList.toggle('is-accent', seg === 2);
+            dot.style.opacity = (Math.min(1, Math.sin(Math.PI * t) * 2)).toFixed(2);
+            raf = requestAnimationFrame(frame);
+        }
+        function update() {
+            var go = ready && visible && !document.hidden && !reduced.matches;
+            if (go && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+            else if (!go && raf) { cancelAnimationFrame(raf); raf = 0; }
+        }
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (es) { visible = es[0].isIntersecting; update(); }).observe(host);
+        }
+        document.addEventListener('visibilitychange', update);
+        if (reduced.addEventListener) reduced.addEventListener('change', function () {
+            update();
+            if (reduced.matches) { host.classList.remove('hero-anim'); dot.style.opacity = '0'; for (var m = 0; m < items.length; m++) items[m].classList.remove('is-active'); }
+        });
+        /* start the loop once the entrance has played; C lights first */
+        setTimeout(function () { ready = true; arrive(0); update(); }, 1900);
+    }
+
     function start() {
         document.querySelectorAll('main .page-header').forEach(function (h) {
             if (!h.hasAttribute('data-live-bg')) h.setAttribute('data-live-bg', 'header');
         });
         document.querySelectorAll('[data-live-bg]').forEach(function (el) { Live(el); });
+        heroMotion();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
     else start();
