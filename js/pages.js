@@ -168,6 +168,7 @@ var Pages = (function () {
                     } catch (err) { console.error('Viz: area summary failed', err); }
                 });
             }
+            if (window.CPRMotion) CPRMotion.attach(el);   /* logo loop + typed lines (js/bg.js) */
             done(el);
             jumpToHash();
         });
@@ -177,7 +178,7 @@ var Pages = (function () {
     function philosophy(intro) {
         if (!intro || !intro.principles.length) return '';
         var cards = intro.principles.map(function (p, i) {
-            return '<article class="card principle' + (i === intro.principles.length - 1 ? ' principle--accent' : '') + '">' +
+            return '<article class="card principle' + (i === intro.principles.length - 1 ? ' principle--accent' : '') + '" data-loop-item>' +
                 '<p class="principle__name"><span class="pillar-row__letter' + (i === intro.principles.length - 1 ? ' pillar-row__letter--r' : '') + '">' +
                 UI.esc(p.name.charAt(0)) + '</span>' + UI.esc(p.name) + '</p>' +
                 (p.lead ? '<h3 class="principle__lead">' + UI.esc(p.lead) + '</h3>' : '') +
@@ -188,8 +189,10 @@ var Pages = (function () {
         var statements = intro.statements.map(function (st) {
             return '<div class="statement"><h3 class="statement__title">' + UI.esc(st.title) + '</h3><p>' + UI.inline(st.text) + '</p></div>';
         }).join('');
-        return '<section class="philosophy fade-in" id="philosophy" aria-labelledby="philosophy-title">' +
-            '<h2 class="section-label" id="philosophy-title">Causal · Predictive · Reflective</h2>' +
+        /* data-loop: the logo beside the heading runs C -> P -> R and lights each card (js/bg.js) */
+        return '<section class="philosophy fade-in" id="philosophy" aria-labelledby="philosophy-title" data-loop>' +
+            '<h2 class="section-label philosophy__head" id="philosophy-title">' + (window.SITE && SITE.mark ? SITE.mark() : '') +
+            '<span>Causal · Predictive · Reflective</span></h2>' +
             '<div class="principle-grid">' + cards + '</div>' +
             (statements ? '<div class="statement-grid">' + statements + '</div>' : '') +
             '</section>';

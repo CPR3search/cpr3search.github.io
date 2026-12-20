@@ -303,21 +303,22 @@
         update();
     }
 
-    /* ── Home intro: the logo explains itself ──────────────
-       The mark draws in (nodes C, P, R pop in, arcs draw), then a dot
-       travels its loop C -> P -> R -> C. Each node it reaches beats, and
-       the matching item in the pillar row (Causal, Predictive,
-       Reflective) lights up. Paused off screen and in background tabs;
-       nothing moves with reduced motion. */
-    function heroMotion() {
-        var host = document.querySelector('.hero-band');
-        var mark = host && host.querySelector('.about__logo .cpr-mark');
+    /* ── The logo explains itself (Home intro, Research philosophy) ──
+       A block marked data-loop holds a logo mark (.cpr-mark) and items
+       marked data-loop-item (C, P, R in order). When it first scrolls
+       into view the mark draws in (nodes pop, arcs draw) and the items
+       rise in; then a dot travels the loop C -> P -> R -> C, each node it
+       reaches beats, and the matching item lights up. Paused off screen
+       and in background tabs; nothing moves with reduced motion. */
+    function loopMotion(host) {
+        host.setAttribute('data-loop-on', '1');
+        var mark = host.querySelector('.cpr-mark');
         if (!mark || reduced.matches) return;
         var arcs = mark.querySelectorAll('path.mk-line');                 /* C->P, P->R, R->C */
         var heads = mark.querySelectorAll('path:not(.mk-line)');
         var nodes = mark.querySelectorAll('circle');                      /* C, P, R */
-        var items = host.querySelectorAll('.pillar-row li');
-        if (arcs.length !== 3 || nodes.length !== 3) return;
+        var items = host.querySelectorAll('[data-loop-item]');
+        if (arcs.length !== 3 || nodes.length < 3) return;
 
         for (var i = 0; i < 3; i++) {
             arcs[i].setAttribute('pathLength', '1');
@@ -326,15 +327,14 @@
             nodes[i].style.setProperty('--d', (0.1 + i * 0.12) + 's');
         }
         for (var j = 0; j < items.length; j++) items[j].style.setProperty('--d', (1.1 + j * 0.15) + 's');
-        host.classList.add('hero-anim');
 
         var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         dot.setAttribute('r', '2.6');
-        dot.setAttribute('class', 'hero-dot');
+        dot.setAttribute('class', 'loop-dot');
         dot.style.opacity = '0';
         mark.appendChild(dot);
 
-        var SEG = 1900, seg = 0, t = 0, raf = 0, last = 0, ready = false, visible = true;
+        var SEG = 1900, seg = 0, t = 0, raf = 0, last = 0, ready = false, visible = false, entered = false;
         function arrive(k) {
             nodes[k].classList.remove('is-beat'); void nodes[k].getBBox(); nodes[k].classList.add('is-beat');
             for (var m = 0; m < items.length; m++) items[m].classList.toggle('is-active', m === k);
@@ -356,21 +356,28 @@
             if (go && !raf) { last = 0; raf = requestAnimationFrame(frame); }
             else if (!go && raf) { cancelAnimationFrame(raf); raf = 0; }
         }
-        if ('IntersectionObserver' in window) {
-            new IntersectionObserver(function (es) { visible = es[0].isIntersecting; update(); }).observe(host);
+        function enter() {
+            if (entered) return;
+            entered = true;
+            host.classList.add('loop-anim');
+            /* start the loop once the entrance has played; C lights first */
+            setTimeout(function () { ready = true; arrive(0); update(); }, 1900);
         }
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (es) {
+                visible = es[0].isIntersecting;
+                if (visible) enter();
+                update();
+            }, { threshold: 0.2 }).observe(host);
+        } else { visible = true; enter(); }
         document.addEventListener('visibilitychange', update);
         if (reduced.addEventListener) reduced.addEventListener('change', function () {
             update();
-            if (reduced.matches) { host.classList.remove('hero-anim'); dot.style.opacity = '0'; for (var m = 0; m < items.length; m++) items[m].classList.remove('is-active'); }
+            if (reduced.matches) { host.classList.remove('loop-anim'); dot.style.opacity = '0'; for (var m = 0; m < items.length; m++) items[m].classList.remove('is-active'); }
         });
-        typeMotto(host.querySelector('.about__motto'));
-
-        /* start the loop once the entrance has played; C lights first */
-        setTimeout(function () { ready = true; arrive(0); update(); }, 1900);
     }
 
-    /* Type the motto out once, with a caret that blinks a few times and goes.
+    /* Type a line out once (data-type), with a caret that blinks a few times and goes.
        The full sentence stays in the page for screen readers; the untyped rest
        is reserved invisibly so the line never reflows. */
     function typeMotto(el) {
@@ -399,12 +406,21 @@
         })();
     }
 
+    /* Start loop blocks and typed lines inside root. Pages that render content
+       later (Research) call CPRMotion.attach(el) once it is in the page. */
+    function attach(root) {
+        if (reduced.matches) return;
+        (root || document).querySelectorAll('[data-loop]:not([data-loop-on])').forEach(loopMotion);
+        (root || document).querySelectorAll('[data-type]:not([data-typed])').forEach(typeMotto);
+    }
+    window.CPRMotion = { attach: attach };
+
     function start() {
         document.querySelectorAll('main .page-header').forEach(function (h) {
             if (!h.hasAttribute('data-live-bg')) h.setAttribute('data-live-bg', 'header');
         });
         document.querySelectorAll('[data-live-bg]').forEach(function (el) { Live(el); });
-        heroMotion();
+        attach(document);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
     else start();
