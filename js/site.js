@@ -42,6 +42,13 @@ var SITE = {
     'use strict';
 
     var THEME_KEY = 'cprl-theme';
+
+    /* Motion is welcome unless the reader asks for less. Set before the page
+       paints, so animated parts (Home intro) can start hidden without a flash;
+       CSS reveals them anyway after a few seconds if no script runs. */
+    if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        document.documentElement.classList.add('motion-ok');
+    }
     var page = document.body.getAttribute('data-page') || '';
 
     /* ── Header (written synchronously, in place) ────────── */

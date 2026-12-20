@@ -747,3 +747,17 @@ a.stat:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2
 @keyframes hero-beat { 0% { transform: scale(1); } 35% { transform: scale(1.28); } 100% { transform: scale(1); } }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hero-anim .cpr-mark *, .hero-anim .pillar-row li { animation: none !important; } .hero-dot { display: none; } }
+
+/* Typing motto + no-flash start for the Home intro (js/bg.js). .motion-ok is set
+   by site.js before paint; the intro's animated parts wait hidden until the
+   script takes over, and the fallback animation reveals them after 3 s
+   regardless, so they can never stay hidden. */
+.motion-ok .hero-band:not(.hero-anim) .about__logo .cpr-mark,
+.motion-ok .hero-band:not(.hero-anim) .pillar-row,
+.motion-ok .hero-band .about__motto:not(.is-typing) { visibility: hidden; animation: reveal-fallback 0s linear 3s forwards; }
+@keyframes reveal-fallback { to { visibility: visible; } }
+.type-rest { visibility: hidden; }
+.type-caret { display: inline-block; width: 2px; height: 1.05em; margin: 0 1px -0.15em; background: currentColor; animation: caret-blink 1s steps(1) infinite; }
+.type-caret.is-done { opacity: 0; animation: none; transition: opacity 0.4s; }
+@keyframes caret-blink { 50% { opacity: 0; } }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

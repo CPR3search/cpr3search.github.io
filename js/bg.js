@@ -364,8 +364,39 @@
             update();
             if (reduced.matches) { host.classList.remove('hero-anim'); dot.style.opacity = '0'; for (var m = 0; m < items.length; m++) items[m].classList.remove('is-active'); }
         });
+        typeMotto(host.querySelector('.about__motto'));
+
         /* start the loop once the entrance has played; C lights first */
         setTimeout(function () { ready = true; arrive(0); update(); }, 1900);
+    }
+
+    /* Type the motto out once, with a caret that blinks a few times and goes.
+       The full sentence stays in the page for screen readers; the untyped rest
+       is reserved invisibly so the line never reflows. */
+    function typeMotto(el) {
+        if (!el || el.getAttribute('data-typed')) return;
+        var text = el.textContent.trim();
+        el.setAttribute('data-typed', '1');
+        el.textContent = '';
+        var sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = text;
+        var shown = document.createElement('span'); shown.setAttribute('aria-hidden', 'true');
+        var caret = document.createElement('span'); caret.className = 'type-caret'; caret.setAttribute('aria-hidden', 'true');
+        var rest = document.createElement('span'); rest.className = 'type-rest'; rest.setAttribute('aria-hidden', 'true'); rest.textContent = text;
+        el.appendChild(sr); el.appendChild(shown); el.appendChild(caret); el.appendChild(rest);
+        el.classList.add('is-typing');
+        var i = 0;
+        (function tick() {
+            if (i >= text.length) {
+                el.classList.add('is-typed');
+                setTimeout(function () { caret.classList.add('is-done'); }, 2400);
+                return;
+            }
+            i++;
+            shown.textContent = text.slice(0, i);
+            rest.textContent = text.slice(i);
+            var ch = text.charAt(i - 1);
+            setTimeout(tick, (ch === ',' ? 260 : ch === ' ' ? 70 : 38) + Math.random() * 30);
+        })();
     }
 
     function start() {
