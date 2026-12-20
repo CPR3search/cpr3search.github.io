@@ -299,7 +299,6 @@ main { overflow-x: clip; }
 .about__alt { color: var(--color-text-muted); font-size: var(--font-size-caption); margin-top: 2px; }
 .about__tag { color: var(--color-text-muted); font-size: 1.05rem; margin-bottom: var(--spacing-4); }
 .about__body p { margin-bottom: var(--spacing-4); }
-@media (min-width: 640px) { .about__lede { text-align: justify; -webkit-hyphens: auto; hyphens: auto; } }
 .about__contacts { display: flex; flex-wrap: wrap; gap: var(--spacing-4); font-size: var(--font-size-caption); }
 .about__contacts a { color: var(--color-text-muted); }
 .about__contacts a:hover { color: var(--color-accent-text); }
@@ -341,7 +340,6 @@ main { overflow-x: clip; }
 .paper-venue { margin-top: var(--spacing-3); color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--font-size-caption); }
 .paper-actions { display: flex; flex-wrap: wrap; gap: var(--spacing-3); margin-top: var(--spacing-6); }
 .paper-prose { max-width: 60rem; }
-@media (min-width: 640px) { .paper-prose { text-align: justify; -webkit-hyphens: auto; hyphens: auto; } }
 .paper-section .arch-figure + .arch-figure { margin-top: var(--spacing-8); }
 .paper-cite { color: var(--color-text-secondary); font-size: var(--font-size-lead); margin-top: var(--spacing-2); }
 .bibtex { max-width: 60rem; margin-top: var(--spacing-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--spacing-5); overflow-x: auto; }
