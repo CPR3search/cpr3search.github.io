@@ -34,7 +34,7 @@ var SITE = {
         { id: 'research', label: 'Research', href: '/research.html' },
         { id: 'people', label: 'People', href: '/people.html' },
         { id: 'publications', label: 'Publications', href: '/publications.html' },
-        { id: 'join', label: 'Join Us', href: '/join.html' }
+        { id: 'join', label: 'Join us', href: '/join.html' }
     ]
 };
 

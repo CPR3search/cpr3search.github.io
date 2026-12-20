@@ -11,6 +11,7 @@ var Pages = (function () {
     'use strict';
 
     var NEWS_LIMIT = 6;
+    var SELECTED_LIMIT = 4;   /* Home: the newest journal papers */
 
     function $(id) { return document.getElementById(id); }
 
@@ -124,7 +125,8 @@ var Pages = (function () {
                 }
 
                 if (selEl) {
-                    var picked = (pubs || []).filter(function (p) { return /^(yes|true)$/i.test(p.selected || ''); }).sort(byNewest);
+                    /* Selected publications: the newest journal papers (stays current as papers are added) */
+                    var picked = (pubs || []).filter(function (p) { return p.type === 'journal' && !p.ongoing; }).sort(byNewest).slice(0, SELECTED_LIMIT);
                     if (picked.length) {
                         selEl.innerHTML = '<div class="entry-list">' + picked.map(function (p) { return UI.pub(p, { patterns: patterns }); }).join('') + '</div>';
                     } else hideSection(selEl);
@@ -168,6 +170,7 @@ var Pages = (function () {
                     } catch (err) { console.error('Viz: area summary failed', err); }
                 });
             }
+            wireCycle(el);
             if (window.CPRMotion) CPRMotion.attach(el);   /* logo loop + typed lines (js/bg.js) */
             done(el);
             jumpToHash();
@@ -177,9 +180,12 @@ var Pages = (function () {
     /* Research philosophy: the three principles as cards, then vision and mission */
     function philosophy(intro) {
         if (!intro || !intro.principles.length) return '';
-        var cards = intro.principles.map(function (p, i) {
-            return '<article class="card principle' + (i === intro.principles.length - 1 ? ' principle--accent' : '') + '" data-loop-item>' +
-                '<p class="principle__name"><span class="pillar-row__letter' + (i === intro.principles.length - 1 ? ' pillar-row__letter--r' : '') + '">' +
+        var n = intro.principles.length;
+        var panels = intro.principles.map(function (p, i) {
+            var last = i === n - 1;
+            return '<article class="card principle' + (last ? ' principle--accent' : '') + (i === 0 ? ' is-active' : '') + '" data-loop-item' +
+                ' id="principle-' + i + '" role="tabpanel" aria-labelledby="principle-tab-' + i + '">' +
+                '<p class="principle__name"><span class="pillar-row__letter' + (last ? ' pillar-row__letter--r' : '') + '">' +
                 UI.esc(p.name.charAt(0)) + '</span>' + UI.esc(p.name) + '</p>' +
                 (p.lead ? '<h3 class="principle__lead">' + UI.esc(p.lead) + '</h3>' : '') +
                 (p.description ? '<p class="principle__text">' + UI.inline(p.description) + '</p>' : '') +
@@ -189,13 +195,83 @@ var Pages = (function () {
         var statements = intro.statements.map(function (st) {
             return '<div class="statement"><h3 class="statement__title">' + UI.esc(st.title) + '</h3><p>' + UI.inline(st.text) + '</p></div>';
         }).join('');
-        /* data-loop: the logo beside the heading runs C -> P -> R and lights each card (js/bg.js) */
-        return '<section class="philosophy fade-in" id="philosophy" aria-labelledby="philosophy-title" data-loop>' +
-            '<h2 class="section-label philosophy__head" id="philosophy-title">' + (window.SITE && SITE.mark ? SITE.mark() : '') +
-            '<span>Causal · Predictive · Reflective</span></h2>' +
-            '<div class="principle-grid">' + cards + '</div>' +
+        /* data-loop: the cycle runs C -> P -> R and shows each principle in turn (js/bg.js);
+           its nodes are tabs, so a click or the keyboard pins one (wireCycle) */
+        return '<section class="philosophy fade-in" id="philosophy" aria-labelledby="philosophy-title" data-loop data-loop-step="6500" data-loop-pause data-loop-progress>' +
+            '<h2 class="section-label" id="philosophy-title">Causal · Predictive · Reflective</h2>' +
+            '<div class="cycle">' + cycleDiagram(intro.principles) +
+            '<div class="cycle__panels">' + panels + '</div></div>' +
             (statements ? '<div class="statement-grid">' + statements + '</div>' : '') +
             '</section>';
+    }
+
+    /* The principles as a cycle, drawn like the logo: nodes on a ring, arcs with
+       arrowheads C -> P -> R -> C (the reflective arc in orange). Same element
+       structure as the logo mark, so the loop animation in js/bg.js drives it. */
+    function cycleDiagram(principles) {
+        var cx = 160, cy = 148, R = 100, nr = 30, f = function (v) { return v.toFixed(2); };
+        var ang = [-90, 30, 150].map(function (d) { return d * Math.PI / 180; });
+        var pt = function (a, r) { return [cx + (r || R) * Math.cos(a), cy + (r || R) * Math.sin(a)]; };
+        var gap = (nr + 9) / R, arcs = '', heads = '';
+        for (var i = 0; i < 3; i++) {
+            var a0 = ang[i] + gap, a1 = ang[(i + 1) % 3] + (i === 2 ? Math.PI * 2 : 0) - gap - 0.06;
+            var p0 = pt(a0), p1 = pt(a1), cls = i === 2 ? 'mk-acc' : 'mk-ink';
+            arcs += '<path class="' + cls + ' mk-line" d="M' + f(p0[0]) + ' ' + f(p0[1]) + 'A' + R + ' ' + R + ' 0 0 1 ' + f(p1[0]) + ' ' + f(p1[1]) + '" fill="none" stroke-width="4" stroke-linecap="round"/>';
+            var tx = -Math.sin(a1), ty = Math.cos(a1), nx = Math.cos(a1), ny = Math.sin(a1);
+            var tip = [p1[0] + tx * 6, p1[1] + ty * 6], base = [tip[0] - tx * 10, tip[1] - ty * 10];
+            heads += '<path class="' + cls + '" d="M' + f(tip[0]) + ' ' + f(tip[1]) + 'L' + f(base[0] + nx * 7) + ' ' + f(base[1] + ny * 7) + 'L' + f(base[0] - nx * 7) + ' ' + f(base[1] - ny * 7) + 'Z"/>';
+        }
+        var nodes = principles.slice(0, 3).map(function (p, i) {
+            var c = pt(ang[i]), last = i === 2;
+            var ly = i === 0 ? c[1] - nr - 12 : c[1] + nr + 24;
+            return '<g class="cycle-node' + (last ? ' is-accent' : '') + (i === 0 ? ' is-active' : '') + '" role="tab" tabindex="' + (i === 0 ? 0 : -1) + '"' +
+                ' id="principle-tab-' + i + '" aria-controls="principle-' + i + '" aria-selected="' + (i === 0) + '" data-k="' + i + '">' +
+                '<circle class="' + (last ? 'mk-acc' : 'mk-ink') + '" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="' + nr + '"/>' +
+                '<text class="cycle-node__letter" x="' + f(c[0]) + '" y="' + f(c[1] + 8) + '" text-anchor="middle">' + UI.esc(p.name.charAt(0)) + '</text>' +
+                '<text class="cycle-node__name" x="' + f(c[0]) + '" y="' + f(ly) + '" text-anchor="middle">' + UI.esc(p.name) + '</text>' +
+                '</g>';
+        }).join('');
+        return '<div class="cycle__diagram"><svg class="cpr-mark cycle-mark" viewBox="0 0 320 290" role="tablist" aria-label="Principles">' +
+            arcs + heads + nodes + '</svg></div>';
+    }
+
+    /* Tabs on the cycle: a click or Enter pins a principle (the loop pauses);
+       the same node again resumes it. Arrow keys move between nodes. */
+    function wireCycle(root) {
+        var sec = root.querySelector('#philosophy');
+        if (!sec) return;
+        var tabs = sec.querySelectorAll('.cycle-node'), panels = sec.querySelectorAll('.cycle__panels .principle');
+        function show(k, focus) {
+            tabs.forEach(function (t, i) {
+                var on = i === k;
+                t.classList.toggle('is-active', on);
+                t.setAttribute('aria-selected', String(on));
+                t.setAttribute('tabindex', on ? '0' : '-1');
+                if (on && focus) t.focus();
+            });
+            panels.forEach(function (p, i) { p.classList.toggle('is-active', i === k); });
+        }
+        /* keep the tabs in step when the loop animation moves the active panel */
+        if ('MutationObserver' in window) {
+            new MutationObserver(function () {
+                var k = -1;
+                panels.forEach(function (p, i) { if (p.classList.contains('is-active')) k = i; });
+                tabs.forEach(function (t, i) { t.classList.toggle('is-active', i === k); t.setAttribute('aria-selected', String(i === k)); t.setAttribute('tabindex', i === k ? '0' : '-1'); });
+            }).observe(sec.querySelector('.cycle__panels'), { attributes: true, subtree: true, attributeFilter: ['class'] });
+        }
+        tabs.forEach(function (t, i) {
+            var pick = function () {
+                if (sec.getAttribute('data-pinned') === String(i)) { sec.removeAttribute('data-pinned'); return; }
+                sec.setAttribute('data-pinned', String(i));
+                show(i);
+            };
+            t.addEventListener('click', pick);
+            t.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+                var step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+                if (step) { e.preventDefault(); var k = (i + step + tabs.length) % tabs.length; sec.setAttribute('data-pinned', String(k)); show(k, true); }
+            });
+        });
     }
 
     /* C / P / R letters for an area's pillars (names in the tooltip and for screen readers) */
@@ -566,11 +642,30 @@ var Pages = (function () {
                 if (!list.length) { pubsEl.innerHTML = UI.note('No publications listed yet.'); }
                 else {
                     var g = groupByYear(list);
+                    /* Recent years first (at least ~8 papers); older years behind "Show all" */
+                    var shown = 0, cut = g.years.length;
+                    for (var yi = 0; yi < g.years.length; yi++) {
+                        if (shown >= 8) { cut = yi; break; }
+                        shown += g.groups[g.years[yi]].length;
+                    }
+                    var group = function (y) {
+                        return '<section class="entry-group"><h3 class="entry-group__title">' + UI.esc(y) + '</h3><div class="entry-list">' +
+                            g.groups[y].map(function (p) { return UI.pub(p, { patterns: patterns }); }).join('') + '</div></section>';
+                    };
+                    var rest = g.years.slice(cut);
                     pubsEl.innerHTML = '<p class="filter-count">' + list.length + ' publications</p>' +
-                        g.years.map(function (y) {
-                            return '<section class="entry-group"><h3 class="entry-group__title">' + UI.esc(y) + '</h3><div class="entry-list">' +
-                                g.groups[y].map(function (p) { return UI.pub(p, { patterns: patterns }); }).join('') + '</div></section>';
-                        }).join('');
+                        g.years.slice(0, cut).map(group).join('') +
+                        (rest.length ? '<div id="profile-older" hidden>' + rest.map(group).join('') + '</div>' +
+                            '<button type="button" class="btn btn-secondary profile-more" aria-expanded="false" aria-controls="profile-older">' +
+                            'Show all ' + list.length + ' publications</button>' : '');
+                    var more = pubsEl.querySelector('.profile-more');
+                    if (more) more.addEventListener('click', function () {
+                        var older = $('profile-older');
+                        older.hidden = false;
+                        more.remove();
+                        var first = older.querySelector('.entry-group__title');
+                        if (first) { first.setAttribute('tabindex', '-1'); first.focus(); }
+                    });
                 }
             }
             /* "At a glance" charts, inserted after the profile header so every profile page gets them */

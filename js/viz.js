@@ -671,7 +671,7 @@ var Viz = (function () {
         a.appendChild(svg);
         var l = document.createElement('span'); l.className = 'stat__label'; l.textContent = 'Papers per year'; a.appendChild(l);
         var s = document.createElement('span'); s.className = 'stat__sub';
-        s.textContent = years.length ? years[0] + '–' + years[years.length - 1] + ' · ' + years[years.length - 1] + ': ' + counts[counts.length - 1] : '';
+        s.textContent = years.length ? years[0] + '–' + years[years.length - 1] : '';
         a.appendChild(s);
         a.setAttribute('aria-label', 'Papers per year, ' + years.map(function (y, i) { return y + ': ' + counts[i]; }).join(', ') + '. Open the overview.');
         return a;
@@ -687,7 +687,7 @@ var Viz = (function () {
         var years = yearRange(papers);
         el.textContent = '';
         el.appendChild(statTiles([
-            { value: papers.length, label: 'Papers', sub: nType('journal') + ' journal · ' + nType('conference') + ' conference', href: '/publications.html' },
+            { value: papers.length, label: 'Papers', sub: nType('journal') + ' journal · ' + nType('conference') + ' conf.', href: '/publications.html' },
             { value: awards.length, label: 'Awards & challenges', sub: wins ? wins + ' first place' + (wins === 1 ? '' : 's') : '', href: '/publications.html#awards' },
             { value: prep.topics.length, label: 'Research topics', sub: prep.topics[0] ? 'Most: ' + prep.topics[0].label : '', href: '/publications.html?view=overview' },
             { value: years[0] || '', label: 'Publishing since', sub: years.length + ' years of papers', href: '/publications.html' }
@@ -816,7 +816,7 @@ var Viz = (function () {
 
         el.textContent = '';
         el.appendChild(statTiles([
-            { value: papers.length, label: 'Papers', sub: nType('journal') + ' journal · ' + nType('conference') + ' conference', href: base },
+            { value: papers.length, label: 'Papers', sub: nType('journal') + ' journal · ' + nType('conference') + ' conf.', href: base },
             { value: awards, label: 'Awards & challenges', href: base },
             { value: Object.keys(coauthors).length, label: 'Co-authors' },
             { value: years[0] || '', label: 'Publishing since', sub: years.length + ' years of papers' }
@@ -944,7 +944,7 @@ var Viz = (function () {
         el.appendChild(wrap);
 
         /* ── The wheel (SVG, scales with the column) ── */
-        var W = 880, H = 540, cx = W / 2, cy = 262, RX = 228, RY = 196, pr = 62;
+        var W = 880, H = 500, cx = W / 2, cy = 248, RX = 228, RY = 196, pr = 62;
         var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'area-wheel__svg', role: 'group', 'aria-label': 'Research areas around the three principles' }, wrap);
         var gRing = svgEl('g', {}, svg), gLinks = svgEl('g', {}, svg), gPulses = svgEl('g', {}, svg), gCore = svgEl('g', {}, svg), gAreas = svgEl('g', {}, svg);
         var allLinks = [];   /* for the pulses: { el, accent, ping } */
@@ -974,9 +974,19 @@ var Viz = (function () {
         var panel = document.createElement('div');
         panel.className = 'area-wheel__panel';
         panel.setAttribute('aria-live', 'polite');
-        /* Empty until an area is hovered or focused; its height is reserved (CSS)
-           so the page does not jump. Each area's own label carries its summary. */
+        /* Idle: a link to the Research page. Hover or focus an area: its summary.
+           The height is reserved (CSS) so the page does not jump. */
+        function idlePanel() {
+            panel.textContent = '';
+            var more = document.createElement('a');
+            more.className = 'section-cta';
+            more.href = '/research.html';
+            more.textContent = 'More on our research \u2192';
+            panel.appendChild(more);
+        }
+        idlePanel();
         wrap.appendChild(panel);
+        svg.addEventListener('pointerleave', idlePanel);
         function showPanel(a, n) {
             panel.textContent = '';
             var h = document.createElement('strong'); h.textContent = a.title; panel.appendChild(h);

@@ -12,7 +12,7 @@
        pdf / code / data / slides / video: extra buttons
        project:     paper page on this site, e.g. pain-presence.html
        award:       e.g. Best Paper Award (shown as a badge)
-       selected:    yes  -> also listed under Selected publications on Home
+       selected:    yes  (kept for reference; Home now lists the newest journal papers automatically)
        area:        research-area id from research.md, e.g. healthcare-ai
        topics:      1-2 topics separated by ";" (Topic filter + topic timeline). Reuse one of:
                     Affective computing; Physiological signals; Video understanding;

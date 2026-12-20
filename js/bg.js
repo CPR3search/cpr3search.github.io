@@ -334,21 +334,58 @@
         dot.style.opacity = '0';
         mark.appendChild(dot);
 
-        var SEG = 1900, seg = 0, t = 0, raf = 0, last = 0, ready = false, visible = false, entered = false;
+        /* Options on the host: data-loop-step="6500" (ms per item; the dot then rests
+           on a node and travels only the last 1.4 s), data-loop-pause (hold while the
+           pointer or focus is inside), data-loop-progress (a ring fills round the
+           active node while it rests). */
+        var SEG = +host.getAttribute('data-loop-step') || 1900;
+        var TRAVEL = SEG > 2500 ? 1400 / SEG : 1, REST = 1 - TRAVEL;
+        var seg = 0, t = 0, raf = 0, last = 0, ready = false, visible = false, entered = false, held = false;
+        if (host.hasAttribute('data-loop-pause')) {
+            var hold = function (v) { return function () { held = v; }; };
+            host.addEventListener('pointerenter', hold(true));
+            host.addEventListener('pointerleave', hold(false));
+            host.addEventListener('focusin', hold(true));
+            host.addEventListener('focusout', function (e) { if (!host.contains(e.relatedTarget)) held = false; });
+        }
+        var rings = [];
+        if (host.hasAttribute('data-loop-progress')) {
+            for (var q = 0; q < 3; q++) {
+                var n0 = nodes[q], cxr = +n0.getAttribute('cx'), cyr = +n0.getAttribute('cy'), rr = +n0.getAttribute('r') + 9;
+                var ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                ring.setAttribute('cx', cxr); ring.setAttribute('cy', cyr); ring.setAttribute('r', rr);
+                ring.setAttribute('pathLength', '1');
+                ring.setAttribute('transform', 'rotate(-90 ' + cxr + ' ' + cyr + ')');
+                ring.setAttribute('class', 'loop-ring' + (q === 2 ? ' is-accent' : ''));
+                ring.style.strokeDashoffset = '1';
+                mark.insertBefore(ring, mark.firstChild);
+                rings.push(ring);
+            }
+        }
+        function showRing(k, v) { rings.forEach(function (r, i) { r.style.strokeDashoffset = i === k ? String(1 - v) : '1'; }); }
         function arrive(k) {
             nodes[k].classList.remove('is-beat'); void nodes[k].getBBox(); nodes[k].classList.add('is-beat');
             for (var m = 0; m < items.length; m++) items[m].classList.toggle('is-active', m === k);
         }
+        var pinnedAt = null;
         function frame(now) {
             var dt = last ? Math.min(now - last, 50) : 16;
             last = now;
-            t += dt / SEG;
+            /* data-pinned (set by a click on the Research cycle): hold still on that item;
+               when it is cleared, carry on from there */
+            var pin = host.getAttribute('data-pinned');
+            if (pin !== null) { pinnedAt = +pin; dot.style.opacity = '0'; showRing(-1, 0); raf = requestAnimationFrame(frame); return; }
+            if (pinnedAt !== null) { seg = pinnedAt; t = 0; pinnedAt = null; arrive(seg); }
+            if (!held) t += dt / SEG;
             if (t >= 1) { t = 0; seg = (seg + 1) % 3; arrive(seg); }
-            var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            /* rest on the node (ring fills), then travel to the next one */
+            showRing(seg, REST ? Math.min(1, t / REST) : 0);
+            var u = t <= REST ? 0 : (t - REST) / TRAVEL;
+            var e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
             var path = arcs[seg], pt = path.getPointAtLength(path.getTotalLength() * e);
             dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
             dot.classList.toggle('is-accent', seg === 2);
-            dot.style.opacity = (Math.min(1, Math.sin(Math.PI * t) * 2)).toFixed(2);
+            dot.style.opacity = t <= REST ? '0' : (Math.min(1, Math.sin(Math.PI * u) * 2)).toFixed(2);
             raf = requestAnimationFrame(frame);
         }
         function update() {
