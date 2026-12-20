@@ -925,6 +925,135 @@ var Viz = (function () {
         return box;
     }
 
+    /* Home: research areas as a wheel around the three principles.
+       Center: C, P, R (as in the logo). Ring: one node per area, sized by
+       published papers (hollow = no papers yet), linked to the principles
+       it relies on. Hover or focus an area to light its links and read its
+       summary below; click opens it on the Research page. Narrow screens get
+       the list version (CSS picks one). */
+    function areaWheel(el, areas, prep) {
+        var counts = {};
+        prep.records.forEach(function (r) { if (r.area && r.type !== 'award') counts[r.area] = (counts[r.area] || 0) + 1; });
+        var PILLARS = [{ key: 'causal', letter: 'C', name: 'Causal' }, { key: 'predictive', letter: 'P', name: 'Predictive' }, { key: 'reflective', letter: 'R', name: 'Reflective' }];
+        var href = function (a) { return '/research.html#' + encodeURIComponent(a.id); };
+        var has = function (a, key) { return (a.pillars || []).some(function (p) { return p.toLowerCase().indexOf(key.slice(0, 5)) === 0; }); };
+
+        el.textContent = '';
+        var wrap = document.createElement('div');
+        wrap.className = 'area-wheel';
+        el.appendChild(wrap);
+
+        /* ── The wheel (SVG, scales with the column) ── */
+        var W = 880, H = 540, cx = W / 2, cy = 262, RX = 228, RY = 196, pr = 62;
+        var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'area-wheel__svg', role: 'group', 'aria-label': 'Research areas around the three principles' }, wrap);
+        var gRing = svgEl('g', {}, svg), gLinks = svgEl('g', {}, svg), gCore = svgEl('g', {}, svg), gAreas = svgEl('g', {}, svg);
+        svgEl('ellipse', { cx: cx, cy: cy, rx: RX, ry: RY, class: 'area-wheel__ring' }, gRing);
+
+        /* Principles: a small triangle like the logo, C top, P right, R left */
+        var pPos = {};
+        [[-90, 0], [30, 1], [150, 2]].forEach(function (d) {
+            var a = d[0] * Math.PI / 180, p = PILLARS[d[1]];
+            pPos[p.key] = { x: cx + pr * Math.cos(a), y: cy + pr * Math.sin(a) };
+        });
+        var keys = ['causal', 'predictive', 'reflective'];
+        /* The loop between them, as in the logo: C -> P -> R -> back to C (orange) */
+        keys.forEach(function (k, i) {
+            var a = pPos[k], b = pPos[keys[(i + 1) % 3]];
+            svgEl('path', { d: 'M' + a.x + ',' + a.y + 'A' + pr + ',' + pr + ' 0 0 1 ' + b.x + ',' + b.y,
+                class: 'area-wheel__core-arc' + (k === 'reflective' ? ' is-accent' : '') }, gCore);
+        });
+        PILLARS.forEach(function (p) {
+            var g = svgEl('g', { class: 'area-wheel__pillar' + (p.key === 'reflective' ? ' is-accent' : ''), transform: 'translate(' + pPos[p.key].x + ',' + pPos[p.key].y + ')' }, gCore);
+            svgEl('circle', { r: 19 }, g);
+            svgEl('text', { y: 5.5, 'text-anchor': 'middle' }, g).textContent = p.letter;
+            svgEl('title', {}, g).textContent = p.name;
+        });
+
+        /* Summary panel under the wheel */
+        var panel = document.createElement('div');
+        panel.className = 'area-wheel__panel';
+        panel.setAttribute('aria-live', 'polite');
+        var hint = 'Hover or tab to an area to see what it studies; click to open it.';
+        panel.textContent = hint;
+        wrap.appendChild(panel);
+        function showPanel(a, n) {
+            panel.textContent = '';
+            var h = document.createElement('strong'); h.textContent = a.title; panel.appendChild(h);
+            var meta = document.createElement('span'); meta.className = 'area-wheel__meta';
+            meta.textContent = (n ? n + (n === 1 ? ' paper' : ' papers') : 'New direction') + ' · ' + (a.pillars || []).join(' · ');
+            panel.appendChild(meta);
+            if (a.summary) { var s = document.createElement('p'); s.textContent = a.summary; panel.appendChild(s); }
+        }
+
+        /* Areas around the ring */
+        var maxN = Math.max.apply(null, [1].concat(areas.map(function (a) { return counts[a.id] || 0; })));
+        areas.forEach(function (a, i) {
+            var ang = -Math.PI / 2 + (i / areas.length) * Math.PI * 2;
+            var x = cx + RX * Math.cos(ang), y = cy + RY * Math.sin(ang), n = counts[a.id] || 0;
+            var r = n ? 9 + Math.sqrt(n / maxN) * 11 : 9;
+
+            var links = PILLARS.filter(function (p) { return has(a, p.key); }).map(function (p) {
+                var q = pPos[p.key];
+                var mx = (x + q.x) / 2, my = (y + q.y) / 2;
+                return svgEl('path', { d: 'M' + x + ',' + y + 'Q' + (mx + (cx - mx) * 0.15) + ',' + (my + (cy - my) * 0.15) + ' ' + q.x + ',' + q.y,
+                    class: 'area-wheel__link' + (p.key === 'reflective' ? ' is-accent' : '') }, gLinks);
+            });
+
+            var link = svgEl('a', { href: href(a), class: 'area-wheel__area' + (n ? '' : ' is-new'),
+                'aria-label': a.title + ': ' + (n ? n + ' papers' : 'new direction, no papers yet') + '. ' + (a.summary || '') }, gAreas);
+            var g = svgEl('g', { transform: 'translate(' + x + ',' + y + ')' }, link);
+            svgEl('circle', { r: r + 14, class: 'area-wheel__hit' }, g);
+            svgEl('circle', { r: r, class: 'area-wheel__node' }, g);
+
+            /* Label outside the ring, wrapped onto two lines when long */
+            var c = Math.cos(ang), s = Math.sin(ang);
+            var anchor = c > 0.3 ? 'start' : c < -0.3 ? 'end' : 'middle';
+            var lx = c * (r + 12) + (anchor === 'start' ? 8 : anchor === 'end' ? -8 : 0), ly = anchor === 'middle' ? (s < 0 ? -r - 30 : r + 22) : s * (r + 8) - 8;
+            var words = a.title.split(' '), lines = [a.title];
+            if (a.title.length > 24) {
+                var best = 1, diff = 1e9;
+                for (var k = 1; k < words.length; k++) {
+                    var d = Math.abs(words.slice(0, k).join(' ').length - words.slice(k).join(' ').length);
+                    if (d < diff) { diff = d; best = k; }
+                }
+                lines = [words.slice(0, best).join(' '), words.slice(best).join(' ')];
+            }
+            var t = svgEl('text', { x: lx, y: ly, 'text-anchor': anchor, class: 'area-wheel__label' }, g);
+            lines.forEach(function (ln, k) { svgEl('tspan', { x: lx, dy: k ? '1.2em' : 0 }, t).textContent = ln; });
+            svgEl('tspan', { x: lx, dy: '1.3em', class: 'area-wheel__count' }, t).textContent = n ? n + (n === 1 ? ' paper' : ' papers') : 'New direction';
+
+            var on = function () { link.classList.add('is-on'); svg.classList.add('has-focus'); links.forEach(function (l) { l.classList.add('is-on'); }); showPanel(a, n); };
+            var off = function () { link.classList.remove('is-on'); svg.classList.remove('has-focus'); links.forEach(function (l) { l.classList.remove('is-on'); }); };
+            link.addEventListener('pointerenter', on); link.addEventListener('pointerleave', off);
+            link.addEventListener('focus', on); link.addEventListener('blur', off);
+        });
+
+        /* ── The list (narrow screens) ── */
+        var list = document.createElement('ul');
+        list.className = 'area-list';
+        areas.forEach(function (a) {
+            var n = counts[a.id] || 0;
+            var li = document.createElement('li');
+            var link = document.createElement('a'); link.href = href(a); link.className = 'area-list__item';
+            var head = document.createElement('span'); head.className = 'area-list__head';
+            var title = document.createElement('strong'); title.textContent = a.title; head.appendChild(title);
+            var tags = document.createElement('span'); tags.className = 'pillar-tags'; tags.setAttribute('aria-hidden', 'true');
+            PILLARS.forEach(function (p) {
+                if (!has(a, p.key)) return;
+                var b = document.createElement('span'); b.className = 'pillar-row__letter' + (p.key === 'reflective' ? ' pillar-row__letter--r' : ''); b.textContent = p.letter;
+                tags.appendChild(b);
+            });
+            head.appendChild(tags);
+            link.appendChild(head);
+            if (a.summary) { var sm = document.createElement('span'); sm.className = 'area-list__summary'; sm.textContent = a.summary; link.appendChild(sm); }
+            var cnt = document.createElement('span'); cnt.className = 'area-list__count'; cnt.textContent = n ? n + (n === 1 ? ' paper' : ' papers') : 'New direction';
+            link.appendChild(cnt);
+            li.appendChild(link);
+            list.appendChild(li);
+        });
+        el.appendChild(list);
+    }
+
     /* ── Panel: tabs + table toggle, redrawn on filter change or resize ── */
     function init(root, opts) {
         var filters = opts.filters;
@@ -1001,5 +1130,5 @@ var Viz = (function () {
         return { redraw: function () { lastW = view.clientWidth; draw(); } };
     }
 
-    return { init: init, buildNetwork: buildNetwork, homeStats: homeStats, profileGlance: profileGlance, areaSummary: areaSummary };
+    return { init: init, buildNetwork: buildNetwork, homeStats: homeStats, profileGlance: profileGlance, areaSummary: areaSummary, areaWheel: areaWheel };
 })();
