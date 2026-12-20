@@ -946,7 +946,8 @@ var Viz = (function () {
         /* ── The wheel (SVG, scales with the column) ── */
         var W = 880, H = 540, cx = W / 2, cy = 262, RX = 228, RY = 196, pr = 62;
         var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'area-wheel__svg', role: 'group', 'aria-label': 'Research areas around the three principles' }, wrap);
-        var gRing = svgEl('g', {}, svg), gLinks = svgEl('g', {}, svg), gCore = svgEl('g', {}, svg), gAreas = svgEl('g', {}, svg);
+        var gRing = svgEl('g', {}, svg), gLinks = svgEl('g', {}, svg), gPulses = svgEl('g', {}, svg), gCore = svgEl('g', {}, svg), gAreas = svgEl('g', {}, svg);
+        var allLinks = [];   /* for the pulses: { el, accent, ping } */
         svgEl('ellipse', { cx: cx, cy: cy, rx: RX, ry: RY, class: 'area-wheel__ring' }, gRing);
 
         /* Principles: a small triangle like the logo, C top, P right, R left */
@@ -959,7 +960,7 @@ var Viz = (function () {
         /* The loop between them, as in the logo: C -> P -> R -> back to C (orange) */
         keys.forEach(function (k, i) {
             var a = pPos[k], b = pPos[keys[(i + 1) % 3]];
-            svgEl('path', { d: 'M' + a.x + ',' + a.y + 'A' + pr + ',' + pr + ' 0 0 1 ' + b.x + ',' + b.y,
+            svgEl('path', { d: 'M' + a.x + ',' + a.y + 'A' + pr + ',' + pr + ' 0 0 1 ' + b.x + ',' + b.y, pathLength: 1,
                 class: 'area-wheel__core-arc' + (k === 'reflective' ? ' is-accent' : '') }, gCore);
         });
         PILLARS.forEach(function (p) {
@@ -992,18 +993,22 @@ var Viz = (function () {
             var x = cx + RX * Math.cos(ang), y = cy + RY * Math.sin(ang), n = counts[a.id] || 0;
             var r = n ? 9 + Math.sqrt(n / maxN) * 11 : 9;
 
+            var delay = (0.35 + i * 0.12).toFixed(2) + 's';   /* entrance: one area after another */
             var links = PILLARS.filter(function (p) { return has(a, p.key); }).map(function (p) {
                 var q = pPos[p.key];
                 var mx = (x + q.x) / 2, my = (y + q.y) / 2;
-                return svgEl('path', { d: 'M' + x + ',' + y + 'Q' + (mx + (cx - mx) * 0.15) + ',' + (my + (cy - my) * 0.15) + ' ' + q.x + ',' + q.y,
-                    class: 'area-wheel__link' + (p.key === 'reflective' ? ' is-accent' : '') }, gLinks);
+                var path = svgEl('path', { d: 'M' + x + ',' + y + 'Q' + (mx + (cx - mx) * 0.15) + ',' + (my + (cy - my) * 0.15) + ' ' + q.x + ',' + q.y,
+                    pathLength: 1, class: 'area-wheel__link' + (p.key === 'reflective' ? ' is-accent' : ''), style: '--d:' + delay }, gLinks);
+                return path;
             });
 
-            var link = svgEl('a', { href: href(a), class: 'area-wheel__area' + (n ? '' : ' is-new'),
+            var link = svgEl('a', { href: href(a), class: 'area-wheel__area' + (n ? '' : ' is-new'), style: '--d:' + delay,
                 'aria-label': a.title + ': ' + (n ? n + ' papers' : 'new direction, no papers yet') + '. ' + (a.summary || '') }, gAreas);
             var g = svgEl('g', { transform: 'translate(' + x + ',' + y + ')' }, link);
             svgEl('circle', { r: r + 14, class: 'area-wheel__hit' }, g);
+            var ping = svgEl('circle', { r: r, class: 'area-wheel__ping' }, g);
             svgEl('circle', { r: r, class: 'area-wheel__node' }, g);
+            links.forEach(function (l) { allLinks.push({ el: l, accent: l.classList.contains('is-accent'), ping: ping }); });
 
             /* Label outside the ring, wrapped onto two lines when long */
             var c = Math.cos(ang), s = Math.sin(ang);
@@ -1022,11 +1027,21 @@ var Viz = (function () {
             lines.forEach(function (ln, k) { svgEl('tspan', { x: lx, dy: k ? '1.2em' : 0 }, t).textContent = ln; });
             svgEl('tspan', { x: lx, dy: '1.3em', class: 'area-wheel__count' }, t).textContent = n ? n + (n === 1 ? ' paper' : ' papers') : 'New direction';
 
-            var on = function () { link.classList.add('is-on'); svg.classList.add('has-focus'); links.forEach(function (l) { l.classList.add('is-on'); }); showPanel(a, n); };
+            var on = function () {
+                link.classList.add('is-on'); svg.classList.add('has-focus');
+                links.forEach(function (l) { l.classList.add('is-on'); });
+                showPanel(a, n);
+                motion.burst(links);   /* a pulse down each of its links */
+            };
             var off = function () { link.classList.remove('is-on'); svg.classList.remove('has-focus'); links.forEach(function (l) { l.classList.remove('is-on'); }); };
             link.addEventListener('pointerenter', on); link.addEventListener('pointerleave', off);
             link.addEventListener('focus', on); link.addEventListener('blur', off);
         });
+
+        /* ── Motion: entrance, then a pulse every so often from a principle out
+           to an area (it pings on arrival). Paused off screen and in background
+           tabs; nothing moves when the reader prefers reduced motion. ── */
+        var motion = wheelMotion(wrap, gPulses, allLinks);
 
         /* ── The list (narrow screens) ── */
         var list = document.createElement('ul');
@@ -1052,6 +1067,64 @@ var Viz = (function () {
             list.appendChild(li);
         });
         el.appendChild(list);
+    }
+
+    function wheelMotion(wrap, layer, links) {
+        var reducedMq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
+        var pulses = [], visible = false, timer = null, raf = 0, last = 0;
+        var idle = { burst: function () {} };
+        if (reducedMq.matches || !links.length) { wrap.classList.add('is-in', 'is-settled'); return idle; }
+        wrap.classList.add('has-motion');
+
+        function spawn(item) {
+            var len = item.el.getTotalLength();
+            var dot = svgEl('circle', { r: 3.4, class: 'area-wheel__pulse' + (item.accent ? ' is-accent' : '') }, layer);
+            pulses.push({ item: item, len: len, t: 0, dot: dot });
+            if (!raf) { last = 0; raf = requestAnimationFrame(step); }
+        }
+        function step(now) {
+            var dt = last ? Math.min(now - last, 50) : 16;
+            last = now;
+            for (var i = pulses.length - 1; i >= 0; i--) {
+                var p = pulses[i];
+                p.t += dt / 1500;
+                if (p.t >= 1) {
+                    p.dot.remove(); pulses.splice(i, 1);
+                    var ping = p.item.ping;
+                    ping.classList.remove('is-ping'); void ping.getBBox(); ping.classList.add('is-ping');
+                    continue;
+                }
+                /* the path runs area -> principle; travel it backwards, easing in and out */
+                var e = p.t < 0.5 ? 2 * p.t * p.t : 1 - Math.pow(-2 * p.t + 2, 2) / 2;
+                var pt = p.item.el.getPointAtLength(p.len * (1 - e));
+                p.dot.setAttribute('cx', pt.x); p.dot.setAttribute('cy', pt.y);
+                p.dot.setAttribute('opacity', Math.min(1, Math.sin(Math.PI * p.t) * 1.6).toFixed(2));
+            }
+            raf = pulses.length ? requestAnimationFrame(step) : 0;
+        }
+        function update() {
+            var go = visible && !document.hidden && !reducedMq.matches;
+            if (go && !timer) {
+                timer = setInterval(function () { spawn(links[Math.floor(Math.random() * links.length)]); }, 1700);
+            } else if (!go && timer) { clearInterval(timer); timer = null; }
+        }
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (es) {
+                visible = es[0].isIntersecting;
+                if (visible && !wrap.classList.contains('is-in')) {
+                    wrap.classList.add('is-in');
+                    setTimeout(function () { wrap.classList.add('is-settled'); }, 2600);
+                }
+                update();
+            }, { threshold: 0.25 }).observe(wrap);
+        } else { wrap.classList.add('is-in', 'is-settled'); visible = true; update(); }
+        document.addEventListener('visibilitychange', update);
+        return {
+            burst: function (paths) {
+                if (!visible || reducedMq.matches) return;
+                links.forEach(function (l) { if (paths.indexOf(l.el) !== -1) spawn(l); });
+            }
+        };
     }
 
     /* ── Panel: tabs + table toggle, redrawn on filter change or resize ── */
