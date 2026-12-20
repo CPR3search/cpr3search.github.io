@@ -86,6 +86,7 @@ topics: Health & medical AI
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Hansung Yu, Chul Lee
 venue: Journal of Visual Communication and Image Representation
 venue_short: JVCIR 2025
+link: https://doi.org/10.1016/j.jvcir.2025.104500
 area: physics-grounded
 topics: Image enhancement
 
@@ -117,12 +118,14 @@ topics: Affective computing; Physiological signals
 authors: Jaemin Park, An Gia Vien, **Thuy Thi Pham**, Hanul Kim, Chul Lee
 venue: IEEE Transactions on Consumer Electronics
 venue_short: IEEE TCE 2024
+link: https://doi.org/10.1109/tce.2024.3476033
 topics: Image enhancement
 
 ### 2023 | Multiple Transformation Function Estimation for Image Enhancement
 authors: Jaemin Park, An Gia Vien, Minhee Cha, **Thuy Thi Pham**, Hanul Kim, Chul Lee
 venue: Journal of Visual Communication and Image Representation
 venue_short: JVCIR 2023
+link: https://doi.org/10.1016/j.jvcir.2023.103863
 topics: Image enhancement
 
 ### 2023 | Prediction of Evoked Expression from Videos with Temporal Position Fusion
@@ -218,6 +221,7 @@ topics: Health & medical AI
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Chul Lee
 venue: International Workshop on Advanced Imaging Technology (IWAIT) 2023
 venue_short: IWAIT 2023
+link: https://doi.org/10.1117/12.2666202
 area: physics-grounded
 topics: Image enhancement
 
@@ -225,6 +229,7 @@ topics: Image enhancement
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Chul Lee
 venue: IEEE International Conference on Image Processing (ICIP)
 venue_short: ICIP 2023
+link: https://doi.org/10.1109/icip49359.2023.10222014
 area: physics-grounded
 topics: Image enhancement
 
@@ -232,6 +237,7 @@ topics: Image enhancement
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Chul Lee
 venue: Proc. APSIPA Annual Summit and Conference (ASC)
 venue_short: APSIPA ASC 2023
+link: https://doi.org/10.1109/apsipaasc58517.2023.10317356
 area: physics-grounded
 topics: Image enhancement
 
@@ -304,6 +310,7 @@ topics: Affective computing; Health & medical AI
 authors: **Thuy Thi Pham**, Nhu Nguyen, Quang Pham, Han Cao, Binh T. Nguyen
 venue: SOFSEM 2020: Theory and Practice of Computer Science (Springer)
 venue_short: SOFSEM 2020
+link: https://doi.org/10.1007/978-3-030-38919-2_32
 series: LNCS
 topics: Other applied ML
 
@@ -311,18 +318,21 @@ topics: Other applied ML
 authors: **Thuy Thi Pham**, **Tien X. Dang**, Nhu Nguyen, Van Thao Ha, Binh T. Nguyen
 venue: Knowledge Innovation Through Intelligent Software Methodologies, Tools and Techniques (SoMeT 2020)
 venue_short: SoMeT 2020
+link: https://doi.org/10.3233/faia200586
 topics: Other applied ML
 
 ### 2020 | Early Unsafety Detection in Autonomous Vehicles
 authors: **Thuy Thi Pham**, **Tien X. Dang**, Nhu Nguyen, Thao Ha, Binh T. Nguyen
 venue: The 12th International Conference on Computational Collective Intelligence
 venue_short: ICCCI 2020
+link: https://doi.org/10.1007/978-3-030-63007-2_32
 topics: Other applied ML
 
 ### 2020 | Vietnamese Food Recognition System Using Convolutional Neural Networks Based Features
 authors: Hieu T. Ung, **Tien X. Dang**, Phat V. Thai, Trung T. Nguyen, Binh T. Nguyen
 venue: The 12th International Conference on Computational Collective Intelligence
 venue_short: ICCCI 2020
+link: https://doi.org/10.1007/978-3-030-63007-2_37
 topics: Food & lifelog recognition
 
 ### 2020 | Estimate Engagement Intensity with Eye Movements
