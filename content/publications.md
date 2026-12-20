@@ -86,7 +86,7 @@ topics: Health & medical AI
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Hansung Yu, Chul Lee
 venue: Journal of Visual Communication and Image Representation
 venue_short: JVCIR 2025
-area: physics-world-models
+area: physics-grounded
 topics: Image enhancement
 
 ### 2025 | Multilevel Spatial-Temporal Feature Analysis for Generic Event Boundary Detection in Videos
@@ -218,21 +218,21 @@ topics: Health & medical AI
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Chul Lee
 venue: International Workshop on Advanced Imaging Technology (IWAIT) 2023
 venue_short: IWAIT 2023
-area: physics-world-models
+area: physics-grounded
 topics: Image enhancement
 
 ### 2023 | Deep Unfolding Network with Physics-Based Priors for Underwater Image Enhancement
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Chul Lee
 venue: IEEE International Conference on Image Processing (ICIP)
 venue_short: ICIP 2023
-area: physics-world-models
+area: physics-grounded
 topics: Image enhancement
 
 ### 2023 | Deep Unfolded Underwater Image Enhancement Based on Extreme Channels Prior
 authors: **Thuy Thi Pham**, Truong Thanh Nhat Mai, Chul Lee
 venue: Proc. APSIPA Annual Summit and Conference (ASC)
 venue_short: APSIPA ASC 2023
-area: physics-world-models
+area: physics-grounded
 topics: Image enhancement
 
 ### 2023 | Multiscale Transformer-Based for Multimodal Affective States Estimation from Physiological Signals
