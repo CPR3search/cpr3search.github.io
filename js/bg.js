@@ -377,7 +377,7 @@
         });
     }
 
-    /* Type a line out once (data-type), with a caret that blinks a few times and goes.
+    /* Type a line out once (data-typewriter), with a caret that blinks a few times and goes.
        The full sentence stays in the page for screen readers; the untyped rest
        is reserved invisibly so the line never reflows. */
     function typeMotto(el) {
@@ -411,7 +411,7 @@
     function attach(root) {
         if (reduced.matches) return;
         (root || document).querySelectorAll('[data-loop]:not([data-loop-on])').forEach(loopMotion);
-        (root || document).querySelectorAll('[data-type]:not([data-typed])').forEach(typeMotto);
+        (root || document).querySelectorAll('[data-typewriter]:not([data-typed])').forEach(typeMotto);
     }
     window.CPRMotion = { attach: attach };
 
