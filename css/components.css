@@ -222,7 +222,7 @@ p.filter-count { margin: 0 0 var(--spacing-3); }
 
 /* ── Call-to-action card ────────────────────────────── */
 .join-cta {
-    max-width: 46rem; margin: 0 auto; text-align: center;
+    margin: 0; text-align: center;
     padding: var(--spacing-10) var(--spacing-8);
     background: var(--color-accent-glow);
     border: 1px solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border));
@@ -669,6 +669,8 @@ a.stat:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2
 .area-wheel__count { fill: var(--color-text-muted); font-size: 12.5px; font-weight: 400; }
 .area-wheel__svg.has-focus .area-wheel__area:not(.is-on) { opacity: 0.45; }
 .area-wheel__area { transition: opacity 0.15s; }
+.area-wheel-host + .section-cta { display: none; }   /* the wheel's panel carries this link */
+@media (max-width: 760px) { .area-wheel-host + .section-cta { display: inline-block; } }
 .area-wheel__panel { min-height: 5.4rem; margin: var(--spacing-2) auto 0; max-width: 38rem; text-align: center; color: var(--color-text-muted); font-size: var(--font-size-caption); }
 .area-wheel__panel strong { display: block; color: var(--color-text-primary); font-size: 1rem; }
 .area-wheel__meta { display: block; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; margin: 2px 0 4px; }

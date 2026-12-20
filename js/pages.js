@@ -11,6 +11,7 @@ var Pages = (function () {
     'use strict';
 
     var NEWS_LIMIT = 6;
+    var SELECTED_LIMIT = 4;   /* Home: the newest journal papers */
 
     function $(id) { return document.getElementById(id); }
 
@@ -124,7 +125,8 @@ var Pages = (function () {
                 }
 
                 if (selEl) {
-                    var picked = (pubs || []).filter(function (p) { return /^(yes|true)$/i.test(p.selected || ''); }).sort(byNewest);
+                    /* Selected publications: the newest journal papers (stays current as papers are added) */
+                    var picked = (pubs || []).filter(function (p) { return p.type === 'journal' && !p.ongoing; }).sort(byNewest).slice(0, SELECTED_LIMIT);
                     if (picked.length) {
                         selEl.innerHTML = '<div class="entry-list">' + picked.map(function (p) { return UI.pub(p, { patterns: patterns }); }).join('') + '</div>';
                     } else hideSection(selEl);
@@ -640,11 +642,30 @@ var Pages = (function () {
                 if (!list.length) { pubsEl.innerHTML = UI.note('No publications listed yet.'); }
                 else {
                     var g = groupByYear(list);
+                    /* Recent years first (at least ~8 papers); older years behind "Show all" */
+                    var shown = 0, cut = g.years.length;
+                    for (var yi = 0; yi < g.years.length; yi++) {
+                        if (shown >= 8) { cut = yi; break; }
+                        shown += g.groups[g.years[yi]].length;
+                    }
+                    var group = function (y) {
+                        return '<section class="entry-group"><h3 class="entry-group__title">' + UI.esc(y) + '</h3><div class="entry-list">' +
+                            g.groups[y].map(function (p) { return UI.pub(p, { patterns: patterns }); }).join('') + '</div></section>';
+                    };
+                    var rest = g.years.slice(cut);
                     pubsEl.innerHTML = '<p class="filter-count">' + list.length + ' publications</p>' +
-                        g.years.map(function (y) {
-                            return '<section class="entry-group"><h3 class="entry-group__title">' + UI.esc(y) + '</h3><div class="entry-list">' +
-                                g.groups[y].map(function (p) { return UI.pub(p, { patterns: patterns }); }).join('') + '</div></section>';
-                        }).join('');
+                        g.years.slice(0, cut).map(group).join('') +
+                        (rest.length ? '<div id="profile-older" hidden>' + rest.map(group).join('') + '</div>' +
+                            '<button type="button" class="btn btn-secondary profile-more" aria-expanded="false" aria-controls="profile-older">' +
+                            'Show all ' + list.length + ' publications</button>' : '');
+                    var more = pubsEl.querySelector('.profile-more');
+                    if (more) more.addEventListener('click', function () {
+                        var older = $('profile-older');
+                        older.hidden = false;
+                        more.remove();
+                        var first = older.querySelector('.entry-group__title');
+                        if (first) { first.setAttribute('tabindex', '-1'); first.focus(); }
+                    });
                 }
             }
             /* "At a glance" charts, inserted after the profile header so every profile page gets them */

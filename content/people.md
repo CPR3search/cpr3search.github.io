@@ -23,7 +23,7 @@
 
 ### Huỳnh Văn Thống, PhD
 id: vthuynh
-role: Group Lead
+role: Principal Investigator
 initials: HVT
 interests: Causal reasoning for perception, affective computing, multimodal learning
 link: members/vthuynh.html
