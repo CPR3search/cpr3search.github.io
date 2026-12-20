@@ -73,12 +73,12 @@ formerly: causal-document-intelligence
 summary: Reading document structure as a graph of dependencies, and checking that it holds together.
 We treat document layout and structure as a graph of dependencies between text, tables, and figures. VLMs read the structure while LLMs reason over the content, so that the system can infer how the parts relate, predict missing or damaged structure, and check a document for internal consistency.
 
-### Physics-Informed World Models
-id: physics-world-models
+### Physics-Grounded Perception and Digital Twins
+id: physics-grounded
 pillars: Causal; Predictive
-formerly: physics-informed-causal-ai
-summary: Mechanistic models of physical processes, from prediction to intervention and digital twins.
-We build causal models of physical processes such as battery degradation and electrochemical impedance. A physical model is first fitted to the data and then used to answer counterfactual, "digital twin" questions, for example how a cell would have aged under a different charging protocol. Most current work stops at prediction; our focus is intervention.
+formerly: physics-world-models; physics-informed-causal-ai
+summary: Physical models that guide perception and answer what-if questions, from underwater imaging to battery digital twins.
+We use physical models of image formation, for example how light scatters underwater, to guide image enhancement. We also build causal models of physical processes such as battery degradation and electrochemical impedance. A physical model is first fitted to the data and then used to answer counterfactual, "digital twin" questions, for example how a cell would have aged under a different charging protocol. Most current work stops at prediction; our focus is intervention.
 
 ### Reasoning and Reflection in Foundation Models
 id: foundation-model-reasoning
