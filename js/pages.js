@@ -195,7 +195,7 @@ var Pages = (function () {
         }).join('');
         /* data-loop: the cycle runs C -> P -> R and shows each principle in turn (js/bg.js);
            its nodes are tabs, so a click or the keyboard pins one (wireCycle) */
-        return '<section class="philosophy fade-in" id="philosophy" aria-labelledby="philosophy-title" data-loop>' +
+        return '<section class="philosophy fade-in" id="philosophy" aria-labelledby="philosophy-title" data-loop data-loop-step="6500" data-loop-pause data-loop-progress>' +
             '<h2 class="section-label" id="philosophy-title">Causal · Predictive · Reflective</h2>' +
             '<div class="cycle">' + cycleDiagram(intro.principles) +
             '<div class="cycle__panels">' + panels + '</div></div>' +

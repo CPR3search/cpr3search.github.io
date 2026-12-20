@@ -727,7 +727,7 @@ a.stat:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2
    draws in, the [data-loop-item]s rise in, then a dot travels the loop and
    the matching item lights up. Only with .loop-anim, which is never set when
    the reader prefers reduced motion. */
-.loop-anim .cpr-mark circle { transform-box: fill-box; transform-origin: center; animation: loop-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s) backwards; }
+.loop-anim .cpr-mark circle:not(.loop-ring):not(.loop-dot) { transform-box: fill-box; transform-origin: center; animation: loop-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s) backwards; }
 .loop-anim .cpr-mark .mk-line { stroke-dasharray: 1; animation: loop-draw 0.6s ease-out var(--d, 0s) backwards; }
 .loop-anim .cpr-mark path:not(.mk-line) { animation: loop-fade 0.3s ease var(--d, 0s) backwards; }
 .loop-anim .cpr-mark circle.is-beat { animation: loop-beat 0.7s ease-out; }
@@ -805,3 +805,17 @@ a.stat:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2
     .cycle .principle__text { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .cycle__panels > .principle, .cycle-node circle { transition: none !important; } }
+
+/* Cycle refinements: progress ring round the resting node, hover affordance,
+   and a calmer phone layout (cards stay still, smaller diagram). */
+.loop-ring { fill: none; stroke: var(--logo-ink); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; opacity: 0.55; }
+.loop-ring.is-accent { stroke: var(--logo-accent); }
+.cycle-node:hover circle { stroke-width: 8; }
+.cycle-node.is-active:hover circle { stroke-width: 12; }
+.cycle-node:hover .cycle-node__name { fill: var(--color-text-primary); }
+@media (max-width: 759px) {
+    .cycle-mark { max-width: 15rem; }
+    .cycle .principle.is-active { box-shadow: none; }
+    .cycle .principle.is-active .pillar-row__letter { transform: none; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { .loop-ring { display: none; } }
