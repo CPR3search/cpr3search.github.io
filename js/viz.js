@@ -974,8 +974,8 @@ var Viz = (function () {
         var panel = document.createElement('div');
         panel.className = 'area-wheel__panel';
         panel.setAttribute('aria-live', 'polite');
-        var hint = 'Hover or tab to an area to see what it studies; click to open it.';
-        panel.textContent = hint;
+        /* Empty until an area is hovered or focused; its height is reserved (CSS)
+           so the page does not jump. Each area's own label carries its summary. */
         wrap.appendChild(panel);
         function showPanel(a, n) {
             panel.textContent = '';
