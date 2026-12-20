@@ -775,3 +775,33 @@ a.stat:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2
 @keyframes caret-blink { 50% { opacity: 0; } }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .page-header .page-motto { margin: 0 0 var(--spacing-2); font-size: 1.125rem; font-weight: 700; color: var(--color-accent-text); }
+
+/* Research philosophy as a cycle (js/pages.js cycleDiagram + wireCycle): the
+   diagram on the left, the active principle's panel on the right. Panels share
+   one grid cell and cross-fade, so the height never jumps. Phones: all panels
+   stacked under the diagram. */
+.cycle { display: grid; gap: var(--spacing-6); align-items: center; }
+.cycle__diagram { display: flex; justify-content: center; }
+.cycle-mark { width: 100%; max-width: 22rem; height: auto; overflow: visible; }
+.cycle-node { cursor: pointer; outline: none; }
+.cycle-node circle { transition: stroke-width 0.3s ease; stroke: var(--color-accent-glow); stroke-width: 0; }
+.cycle-node.is-accent circle { stroke: var(--color-accent-2-glow); }
+.cycle-node.is-active circle { stroke-width: 12; }
+.cycle-node:focus-visible circle { stroke: var(--color-accent); stroke-width: 4; }
+.cycle-node__letter { fill: var(--color-on-accent); font-weight: 900; font-size: 22px; pointer-events: none; }
+.cycle-node.is-accent .cycle-node__letter { fill: #1d1206; }
+.cycle-node__name { fill: var(--color-text-secondary); font-weight: 700; font-size: 15px; transition: fill 0.3s; }
+.cycle-node.is-active .cycle-node__name { fill: var(--color-text-primary); }
+.loop-anim .cycle-node text { animation: loop-fade 0.4s ease 0.45s backwards; }
+.cycle__panels { display: grid; gap: var(--spacing-4); }
+.cycle .principle.is-active { transform: none; }
+
+@media (min-width: 760px) {
+    .cycle { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--spacing-8); }
+    .cycle__panels > .principle { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.45s ease, visibility 0s linear 0.45s, box-shadow 0.35s ease; }
+    .cycle__panels > .principle.is-active { opacity: 1; visibility: visible; transition: opacity 0.45s ease, visibility 0s, box-shadow 0.35s ease; }
+    .cycle .principle { padding: var(--spacing-6); }
+    .cycle .principle__lead { font-size: 1.4rem; }
+    .cycle .principle__text { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .cycle__panels > .principle, .cycle-node circle { transition: none !important; } }

@@ -339,9 +339,15 @@
             nodes[k].classList.remove('is-beat'); void nodes[k].getBBox(); nodes[k].classList.add('is-beat');
             for (var m = 0; m < items.length; m++) items[m].classList.toggle('is-active', m === k);
         }
+        var pinnedAt = null;
         function frame(now) {
             var dt = last ? Math.min(now - last, 50) : 16;
             last = now;
+            /* data-pinned (set by a click on the Research cycle): hold still on that item;
+               when it is cleared, carry on from there */
+            var pin = host.getAttribute('data-pinned');
+            if (pin !== null) { pinnedAt = +pin; dot.style.opacity = '0'; raf = requestAnimationFrame(frame); return; }
+            if (pinnedAt !== null) { seg = pinnedAt; t = 0; pinnedAt = null; arrive(seg); }
             t += dt / SEG;
             if (t >= 1) { t = 0; seg = (seg + 1) % 3; arrive(seg); }
             var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
