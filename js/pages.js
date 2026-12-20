@@ -109,7 +109,17 @@ var Pages = (function () {
                 }
 
                 if (areasEl) {
-                    if (areas) areasEl.innerHTML = areas.map(UI.areaCard).join('');
+                    if (areas && window.Viz && pubs) {
+                        /* The wheel (js/viz.js); the plain cards stay as the fallback */
+                        try {
+                            areasEl.className = 'area-wheel-host';
+                            Viz.areaWheel(areasEl, areas, prepare(pubs.slice(), awards.slice(), people));
+                        } catch (err) {
+                            console.error('Viz: area wheel failed', err);
+                            areasEl.className = 'card-grid card-grid--wide';
+                            areasEl.innerHTML = areas.map(UI.areaCard).join('');
+                        }
+                    } else if (areas) areasEl.innerHTML = areas.map(UI.areaCard).join('');
                     else fail(areasEl, 'research areas');
                 }
 

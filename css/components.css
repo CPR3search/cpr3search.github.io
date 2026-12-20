@@ -645,3 +645,49 @@ a.stat:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2
 .pillar-tags { display: inline-flex; gap: 4px; margin: 0; }
 .pillar-tags .pillar-row__letter { width: 1.4rem; height: 1.4rem; font-size: 0.72rem; }
 .anchor-alias { display: block; height: 0; scroll-margin-top: 5rem; }
+
+/* Home: research areas wheel (js/viz.js areaWheel) + its list version for phones */
+.area-wheel { position: relative; }
+.area-wheel__svg { display: block; width: 100%; height: auto; overflow: visible; font-family: inherit; }
+.area-wheel__ring { fill: none; stroke: var(--color-border); stroke-width: 1; stroke-dasharray: 2 5; }
+.area-wheel__core-arc { fill: none; stroke: var(--logo-ink); stroke-width: 3; stroke-linecap: round; opacity: 0.55; }
+.area-wheel__core-arc.is-accent { stroke: var(--logo-accent); }
+.area-wheel__pillar circle { fill: var(--logo-ink); }
+.area-wheel__pillar.is-accent circle { fill: var(--logo-accent); }
+.area-wheel__pillar text { fill: var(--color-on-accent); font-weight: 900; font-size: 16px; }
+.area-wheel__pillar.is-accent text { fill: #1d1206; }
+.area-wheel__link { fill: none; stroke: var(--logo-ink); stroke-width: 1.5; opacity: 0.22; transition: opacity 0.15s; }
+.area-wheel__link.is-accent { stroke: var(--logo-accent); }
+.area-wheel__svg.has-focus .area-wheel__link { opacity: 0.08; }
+.area-wheel__svg.has-focus .area-wheel__link.is-on { opacity: 0.95; stroke-width: 2.2; }
+.area-wheel__area { cursor: pointer; outline: none; }
+.area-wheel__hit { fill: transparent; }
+.area-wheel__node { fill: var(--logo-ink); stroke: var(--color-background); stroke-width: 3; transition: transform 0.15s; }
+.area-wheel__area.is-new .area-wheel__node { fill: var(--color-background); stroke: var(--logo-ink); stroke-width: 2; stroke-dasharray: 3 3; }
+.area-wheel__area.is-on .area-wheel__node { transform: scale(1.15); }
+.area-wheel__area:focus-visible .area-wheel__node { stroke: var(--color-accent); stroke-width: 4; }
+.area-wheel__label { fill: var(--color-text-primary); font-size: 15px; font-weight: 700; }
+.area-wheel__area.is-on .area-wheel__label { fill: var(--color-accent-text); }
+.area-wheel__count { fill: var(--color-text-muted); font-size: 12.5px; font-weight: 400; }
+.area-wheel__svg.has-focus .area-wheel__area:not(.is-on) { opacity: 0.45; }
+.area-wheel__area { transition: opacity 0.15s; }
+.area-wheel__panel { min-height: 4.6rem; margin: var(--spacing-2) auto 0; max-width: 38rem; text-align: center; color: var(--color-text-muted); font-size: var(--font-size-caption); }
+.area-wheel__panel strong { display: block; color: var(--color-text-primary); font-size: 1rem; }
+.area-wheel__meta { display: block; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; margin: 2px 0 4px; }
+.area-wheel__panel p { margin: 0; color: var(--color-text-secondary); }
+
+.area-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spacing-3); }
+.area-list__item { display: flex; flex-direction: column; gap: 4px; padding: var(--spacing-3) var(--spacing-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-secondary); text-decoration: none; }
+.area-list__item:hover { border-color: var(--color-accent); text-decoration: none; }
+.area-list__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-2); }
+.area-list__head strong { color: var(--color-text-primary); }
+.area-list__summary { font-size: var(--font-size-caption); }
+.area-list__count { font-size: 0.78rem; color: var(--color-text-muted); }
+
+/* One or the other: the wheel needs width for its labels */
+.area-wheel-host .area-list { display: none; }
+@media (max-width: 760px) {
+    .area-wheel-host .area-wheel { display: none; }
+    .area-wheel-host .area-list { display: grid; }
+}
+@media (prefers-reduced-motion: reduce) { .area-wheel__link, .area-wheel__node, .area-wheel__area { transition: none; } }
